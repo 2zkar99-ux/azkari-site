@@ -1,0 +1,98 @@
+:root{
+  --surface:#fbf7ec; --card:#ffffff; --ink:#17382e; --muted:#68796f; --line:#e7ddc4;
+  --emerald:#0d6b54; --emerald-deep:#0b3d2e; --gold:#c69a2d; --soft:#e8f2eb; --soft-gold:#fff4c9;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --surface:#0e1a16; --card:#182a24; --ink:#f4eedc; --muted:#a9bdaa; --line:#2d443a;
+    --emerald:#33b98b; --emerald-deep:#0b3d2e; --gold:#e9c45a; --soft:#203a30; --soft-gold:#3a3319;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--surface);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;line-height:1.7;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.app{max-width:720px;margin:0 auto;padding:0 14px calc(24px + env(safe-area-inset-bottom))}
+.header{margin:0 -14px 14px;padding:calc(18px + env(safe-area-inset-top)) 20px 20px;background:var(--emerald-deep);color:#f4eedc;border-radius:0 0 28px 28px;border-bottom:3px solid var(--gold)}
+.header h1{margin:0;font-family:'Amiri',serif;font-size:2.4rem;line-height:1.2;color:#f2d67a}
+.header p{margin:4px 0 0;font-weight:600;opacity:.92}
+.banner{margin-top:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.12);font-size:.9rem}
+
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px 0;background:var(--surface)}
+.tabs button,.seg button,.targets button{padding:9px 4px;font-size:.92rem;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700}
+.tabs button.active,.seg button.active,.targets button.active{background:var(--emerald);border-color:var(--emerald);color:#fff}
+main{padding:6px 0 12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+
+.dhikr-card{margin-bottom:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.dhikr-card h3{margin:0 0 6px;color:var(--emerald)}
+.dhikr-card p{margin:0 0 12px;font-family:'Amiri',serif;font-size:1.35rem;line-height:2.1}
+.dhikr-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.dhikr-row span{margin-inline-end:auto;color:var(--muted);font-weight:600}
+.dhikr-row button,.tasbeeh-actions button,.alarm-box button{padding:8px 16px;border:0;border-radius:999px;background:var(--emerald);color:#fff;font-weight:700}
+.dhikr-row button:last-child{background:var(--soft);color:var(--ink)}
+
+.tasbeeh{text-align:center}
+.tasbeeh-count{margin:10px auto;width:190px;height:190px;display:grid;place-items:center;border-radius:50%;border:6px solid var(--gold);background:var(--card);font-size:3.6rem;font-weight:800;color:var(--emerald)}
+.tasbeeh-actions,.targets{display:flex;justify-content:center;gap:10px;margin-top:10px}
+.tasbeeh-actions button{padding:12px 30px;font-size:1.1rem}
+.tasbeeh-actions button:last-child{background:var(--soft);color:var(--ink)}
+.targets button{min-width:58px}
+
+.quran-stats{margin:0 0 6px;color:var(--muted);font-size:.85rem}
+.verified{margin:0 0 10px;color:var(--emerald);font-weight:700}
+.search{width:100%;margin:6px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.surah-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.surah-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:start}
+.surah-item span:first-child{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--soft-gold);color:var(--gold);font-weight:800;font-size:.85rem}
+.surah-item span:last-child{font-family:'Amiri',serif;font-size:1.2rem;font-weight:700}
+
+.surah-page>button{padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700}
+.surah-header{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 6px}
+.surah-header h2{margin:0;font-family:'Amiri',serif;font-size:2rem;color:var(--emerald)}
+.surah-header span{color:var(--muted);font-weight:600}
+.basmala{margin:8px 0;text-align:center;font-family:'Amiri',serif;font-size:1.6rem;color:var(--gold)}
+.ayahs{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-family:'Amiri',serif;font-size:1.7rem;line-height:2.4;text-align:justify}
+.ayah-num{color:var(--gold);font-size:1.15rem}
+
+.mushaf{margin:14px 0;padding:10px;border:3px solid var(--gold);border-radius:20px;background:var(--card);text-align:center}
+.mushaf-cap{margin:2px 0 8px;font-weight:800}
+.mushaf img{display:block;width:100%;max-height:720px;object-fit:contain;border-radius:10px;cursor:zoom-in;background:#fffdf5}
+.mushaf-miss{margin:12px 0;color:var(--muted);font-size:.9rem}
+.mushaf-nav{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.mushaf-nav button{padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-weight:700}
+.zoom{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;background:rgba(0,0,0,.92)}
+.zoom img{max-width:100%;max-height:calc(100dvh - 90px);object-fit:contain;border-radius:8px}
+.zoom button{padding:8px 22px;border:0;border-radius:999px;background:#fff;color:#000;font-weight:800}
+
+.prayer-row{display:flex;justify-content:space-between;padding:12px 16px;margin-bottom:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:700}
+.prayer-row.next{border-color:var(--gold);background:var(--soft-gold)}
+.alarm-box{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.source{color:var(--muted);font-size:.85rem}
+footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.dhikr-card.done{opacity:.6;border-color:var(--emerald)}
+.progress{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;color:var(--muted)}
+.progress button,.alarm-box .ghost{padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700}
+.src{display:block;margin:-4px 0 10px;color:var(--muted)}
+
+.qpage{container-type:inline-size;aspect-ratio:1/1.5;display:grid;grid-template-rows:repeat(15,1fr);padding:3% 4%;background:#fffdf5;color:#17140a;border-radius:10px;direction:rtl}
+.qline{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;overflow:hidden;font-size:5.2cqw;line-height:1}
+.qline.c{justify-content:center;gap:.35em}
+.qline span{flex:none}
+
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{border-radius:50%;box-shadow:0 0 0 2px var(--gold)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.8rem}
+.tabs img{width:34px;height:34px;border-radius:50%}
+
+.tabs button{font-size:.72rem;padding:6px 2px}
+.tabs img{width:30px;height:30px}
+.dhikr-card.today{border:2px solid var(--gold);background:var(--soft-gold)}
