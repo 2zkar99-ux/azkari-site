@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { TajweedLegend, loadTajweed, tajweedNodes, toArabicDigits, type TjAyah } from './tajweed';
 
 // صفحة بداية كل سورة في مصحف المدينة (114 قيمة)
 export const SURAH_START_PAGES = [1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,525,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
@@ -45,29 +46,46 @@ async function loadAll(p: number): Promise<PageData> {
   return d;
 }
 
+type Mode = 'mushaf' | 'tajweed';
+
 export function MushafPages({ id }: { id: number }) {
   const first = SURAH_START_PAGES[id - 1];
   const last = id === 114 ? TOTAL_PAGES : SURAH_START_PAGES[id]; // قد تشمل صفحة بداية السورة التالية
   const [page, setPage] = useState(first);
+  const [mode, setMode] = useState<Mode>(() => {
+    try { return localStorage.getItem('azkari_mushaf_mode') === 'tajweed' ? 'tajweed' : 'mushaf'; } catch { return 'mushaf'; }
+  });
   const [data, setData] = useState<PageData | null>(null);
+  const [tj, setTj] = useState<TjAyah[] | null>(null);
   const [error, setError] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+
+  function changeMode(m: Mode) {
+    setMode(m);
+    try { localStorage.setItem('azkari_mushaf_mode', m); } catch { /* التخزين غير متاح */ }
+  }
 
   useEffect(() => { setPage(first); }, [first]);
 
   useEffect(() => {
     let alive = true;
-    setData(null);
     setError(false);
-    loadAll(page).then((d) => { if (alive) setData(d); }).catch(() => { if (alive) setError(true); });
-    if (page < last) loadAll(page + 1).catch(() => {}); // تحميل مسبق للصفحة التالية
+    if (mode === 'mushaf') {
+      setData(null);
+      loadAll(page).then((d) => { if (alive) setData(d); }).catch(() => { if (alive) setError(true); });
+      if (page < last) loadAll(page + 1).catch(() => {}); // تحميل مسبق للصفحة التالية
+    } else {
+      setTj(null);
+      loadTajweed(page).then((d) => { if (alive) setTj(d); }).catch(() => { if (alive) setError(true); });
+      if (page < last) loadTajweed(page + 1).catch(() => {});
+    }
     return () => { alive = false; };
-  }, [page, last]);
+  }, [page, last, mode]);
 
   // ضبط عرض كل سطر ليتسع داخل الصفحة
   useLayoutEffect(() => {
     const root = box.current;
-    if (!root || !data) return;
+    if (mode !== 'mushaf' || !root || !data) return;
     const fit = () => root.querySelectorAll<HTMLElement>('.qline').forEach((el) => {
       el.style.fontSize = '';
       if (el.scrollWidth > el.clientWidth + 1) {
@@ -79,27 +97,48 @@ export function MushafPages({ id }: { id: number }) {
     const ro = new ResizeObserver(fit);
     ro.observe(root);
     return () => ro.disconnect();
-  }, [data]);
+  }, [data, mode]);
 
   return (
     <section className="mushaf" aria-label="صفحات المصحف">
+      <div className="seg two">
+        <button className={mode === 'mushaf' ? 'active' : ''} onClick={() => changeMode('mushaf')}>المصحف</button>
+        <button className={mode === 'tajweed' ? 'active' : ''} onClick={() => changeMode('tajweed')}>التجويد</button>
+      </div>
       <p className="mushaf-cap">صفحة المصحف {page}</p>
+
       {error ? (
         <p className="mushaf-miss">تعذّر تحميل الصفحة {page}. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.</p>
-      ) : !data ? (
-        <p className="mushaf-miss">جارٍ تحميل الصفحة…</p>
+      ) : mode === 'mushaf' ? (
+        !data ? (
+          <p className="mushaf-miss">جارٍ تحميل الصفحة…</p>
+        ) : (
+          <div className={data.page <= 2 ? 'qpage short' : 'qpage'} style={data.page <= 2 ? { gridTemplateRows: `repeat(${data.lines.length}, 1fr)` } : undefined} ref={box} aria-label={`صفحة المصحف ${page}`}>
+            {data.lines.map((l) => {
+              const centered = data.page <= 2 || l.words.some((w) => w.type === 'surah_header' || w.type === 'bismillah');
+              return (
+                <div key={l.line} className={centered ? 'qline c' : 'qline'}>
+                  {l.words.map((w, i) => <span key={i} style={{ fontFamily: `'${w.font}'` }}>{w.char}</span>)}
+                </div>
+              );
+            })}
+          </div>
+        )
+      ) : !tj ? (
+        <p className="mushaf-miss">جارٍ تحميل التجويد…</p>
       ) : (
-        <div className="qpage" ref={box} aria-label={`صفحة المصحف ${page}`}>
-          {data.lines.map((l) => {
-            const centered = data.page <= 2 || l.words.some((w) => w.type === 'surah_header' || w.type === 'bismillah');
-            return (
-              <div key={l.line} className={centered ? 'qline c' : 'qline'}>
-                {l.words.map((w, i) => <span key={i} style={{ fontFamily: `'${w.font}'` }}>{w.char}</span>)}
-              </div>
-            );
-          })}
+        <div className="tjpage">
+          {tj.map((a, i) => (
+            <span key={i}>
+              {a.numberInSurah === 1 && a.surah?.name && <span className="tj-surah">{a.surah.name}</span>}
+              {tajweedNodes(a.text)} <span className="tj-end">﴿{toArabicDigits(a.numberInSurah)}﴾</span>{' '}
+            </span>
+          ))}
         </div>
       )}
+
+      {mode === 'tajweed' && <TajweedLegend />}
+
       <div className="mushaf-nav">
         <button disabled={page >= last} onClick={() => setPage(page + 1)}>الصفحة التالية ›</button>
         <button disabled={page <= first} onClick={() => setPage(page - 1)}>‹ الصفحة السابقة</button>
