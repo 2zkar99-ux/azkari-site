@@ -96,3 +96,16 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.85rem}
 .tabs button{font-size:.72rem;padding:6px 2px}
 .tabs img{width:30px;height:30px}
 .dhikr-card.today{border:2px solid var(--gold);background:var(--soft-gold)}
+
+
+/* المصادقة — متوافقة مع الهوية الخضراء والذهبية */
+.auth-panel{margin-top:14px;padding:12px;border:1px solid rgba(242,214,122,.35);border-radius:16px;background:rgba(255,255,255,.08);color:#f4eedc}
+.auth-actions,.auth-user{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.auth-panel button{padding:7px 12px;border:1px solid rgba(242,214,122,.55);border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-weight:700}
+.auth-panel button:disabled{opacity:.55}
+.auth-form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:10px}
+.auth-form label{display:grid;gap:4px;font-size:.85rem}
+.auth-form input{width:100%;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.auth-message{margin:8px 0 0;font-size:.85rem}
+.auth-admin{padding:3px 9px;border-radius:999px;background:var(--gold);color:#172d23;font-size:.8rem}
+@media(max-width:560px){.auth-form{grid-template-columns:1fr}.auth-form button{width:100%}}
