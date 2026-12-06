@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { authConfigured, supabase } from './supabase';
-import { signOutClean } from './sync';
+import { getSyncStatus, signOutClean, syncNow } from './sync';
 
 export const OPEN_EVENT = 'azkari:auth-open';
 
@@ -30,9 +30,10 @@ export function AuthModal() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
   const emailRef = useRef<HTMLInputElement>(null);
+  const [info, setInfo] = useState(() => getSyncStatus());
 
   useEffect(() => {
-    const onOpen = () => { setMsg(null); setOpen(true); };
+    const onOpen = () => { setMsg(null); setInfo(getSyncStatus()); setOpen(true); };
     window.addEventListener(OPEN_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_EVENT, onOpen);
   }, []);
@@ -116,6 +117,13 @@ export function AuthModal() {
     }
   }
 
+  async function doSync() {
+    setBusy(true);
+    await syncNow();
+    setInfo(getSyncStatus());
+    setBusy(false);
+  }
+
   async function signOut() {
     setBusy(true);
     await signOutClean();
@@ -138,6 +146,23 @@ export function AuthModal() {
             <h2>أهلاً بك</h2>
             <p className="auth-user">أنت مسجّل الدخول بالبريد:</p>
             <p className="auth-email" dir="ltr">{session.user.email}</p>
+            <details className="auth-debug">
+              <summary>حالة المزامنة</summary>
+              <p>المزامنة: {info.active ? 'نشطة' : 'غير نشطة'}</p>
+              <p>آخر رفع ناجح: {info.lastPushAt ? new Date(info.lastPushAt).toLocaleTimeString('ar') : 'لم يحدث بعد'}</p>
+              {info.lastError && <p className="auth-msg err" dir="ltr">{info.lastError}</p>}
+              <p>مفاتيح تتم مزامنتها:</p>
+              <ul dir="ltr">
+                {info.tracked.map((t) => (
+                  <li key={t.key}>{t.key}: {t.size === null ? 'غير موجود على الجهاز' : `${t.size} حرفاً`}{t.synced ? ' ✓' : ''}{t.dirty ? ' (بانتظار الرفع)' : ''}</li>
+                ))}
+              </ul>
+              <p>مفاتيح أذكاري المحفوظة على هذا الجهاز:</p>
+              <ul dir="ltr">
+                {info.local.map((l) => <li key={l.key}>{l.key}: {l.size}</li>)}
+              </ul>
+              <button type="button" className="auth-link" onClick={doSync} disabled={busy}>مزامنة الآن</button>
+            </details>
             <p className="auth-note">تقدّم السبحة والأذكار يُحفظ تلقائياً في حسابك، ويُحمَّل على أي جهاز تدخل منه. عند الخروج يُمسح من هذا الجهاز فقط.</p>
             <button type="button" className="auth-primary" onClick={signOut} disabled={busy}>تسجيل الخروج</button>
           </>

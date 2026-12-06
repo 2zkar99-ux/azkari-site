@@ -14,6 +14,7 @@ const rawRemove = Storage.prototype.removeItem;
 let userId: string | null = null;
 let timer: number | undefined;
 let hooked = false;
+const status: { lastPushAt: string | null; lastError: string | null } = { lastPushAt: null, lastError: null };
 
 function readMeta(): Meta {
   try { return JSON.parse(localStorage.getItem(META_KEY) ?? '{}') as Meta; } catch { return {}; }
@@ -55,7 +56,9 @@ async function pushDirty() {
       .upsert({ user_id: userId, key: k, value }, { onConflict: 'user_id,key' })
       .select('updated_at')
       .single();
-    if (error || !data) { failed = true; continue; }
+    if (error || !data) { failed = true; status.lastError = error?.message ?? 'رد فارغ من الخادم'; continue; }
+    status.lastPushAt = new Date().toISOString();
+    status.lastError = null;
     const cur = readMeta();
     // إن تغيّرت القيمة أثناء الرفع تبقى «معدّلة» وتُرفع في الدورة التالية
     cur[k] = { base: data.updated_at as string, dirty: localStorage.getItem(k) !== value };
@@ -69,8 +72,9 @@ async function pushDirty() {
 async function pull(): Promise<boolean> {
   if (!supabase || !userId) return false;
   const { data, error } = await supabase.from('user_state').select('key,value,updated_at').in('key', [...keys]);
-  if (error || !data) return false;
-  const remote = new Map(data.map((r) => [r.key as string, r]));
+  if (error || !data) { status.lastError = 'pull: ' + (error?.message ?? 'رد فارغ'); return false; }
+  type Row = { key: string; value: string; updated_at: string };
+  const remote = new Map<string, Row>((data as Row[]).map((r) => [r.key, r] as [string, Row]));
   const meta = readMeta();
   let changed = false;
   for (const k of keys) {
@@ -113,6 +117,33 @@ export async function startSync(uid: string) {
 export function stopSync() {
   userId = null;
   window.clearTimeout(timer);
+}
+
+// حالة المزامنة للعرض في نافذة الحساب (أسماء المفاتيح وأحجامها فقط، دون قيمها)
+export function getSyncStatus() {
+  const meta = readMeta();
+  const size = (k: string) => localStorage.getItem(k)?.length ?? null;
+  const local: { key: string; size: number }[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('azkari') && k !== META_KEY && k !== RELOAD_KEY) local.push({ key: k, size: size(k) ?? 0 });
+  }
+  return {
+    active: userId !== null,
+    lastPushAt: status.lastPushAt,
+    lastError: status.lastError,
+    tracked: [...keys].map((k) => ({ key: k, size: size(k), dirty: !!meta[k]?.dirty, synced: !!meta[k]?.base })),
+    local,
+  };
+}
+
+// رفع فوري لكل المفاتيح المتزامنة الموجودة على هذا الجهاز
+export async function syncNow() {
+  if (!userId) return;
+  const meta = readMeta();
+  for (const k of keys) if (localStorage.getItem(k) !== null) meta[k] = { base: meta[k]?.base ?? null, dirty: true };
+  writeMeta(meta);
+  await pushDirty();
 }
 
 // رفع ما تبقّى ثم مسح بيانات هذا الجهاز ثم الخروج (التقدّم محفوظ في الحساب)
