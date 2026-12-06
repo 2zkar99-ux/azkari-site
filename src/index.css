@@ -162,3 +162,7 @@ tajweed.ghunnah { color: #ff7e1e; }
 .auth-msg.err{background:rgba(221,0,8,.15);border:1px solid rgba(221,0,8,.4)}
 .auth-user{margin:0;color:var(--muted)}
 .auth-email{margin:4px 0 0;font-weight:800;text-align:start;word-break:break-all}
+
+/* auth-google */
+.auth-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px;border:1px solid #dadce0;border-radius:999px;background:#fff;color:#1f1f1f;font-weight:700}
+.auth-or{margin:12px 0 4px;text-align:center;color:var(--muted);font-size:.85rem}
