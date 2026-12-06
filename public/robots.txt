@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://azkari-site-murex.vercel.app/sitemap.xml
