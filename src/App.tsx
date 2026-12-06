@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createQuran } from '@calgiellc/quran';
 import { MushafPages } from './MushafPages';
+import { AuthPanel } from './AuthPanel';
 import { MORNING_ADHKAR, EVENING_ADHKAR, SLEEP_ADHKAR, DUAS, HADITHS } from './data';
 
 // ================= Quran — مصدر واحد =================
@@ -253,6 +254,7 @@ export default function App() {
       <header className="header">
         <div className="brand"><img src="/img/logo.webp" alt="" width="56" height="56" /><h1>أذكاري</h1></div>
         <p>الدوادمي — الصلاة القادمة: {nextPrayer.name} {nextPrayer.time}</p>
+        <AuthPanel />
         {banner && <div className="banner">{banner}</div>}
       </header>
 
