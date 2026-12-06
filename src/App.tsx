@@ -391,7 +391,15 @@ export default function App() {
         </main>
       )}
 
-      <footer>أذكاري — الدوادمي</footer>
+      <footer className="site-footer">
+        <p>أذكاري — الدوادمي</p>
+        <nav aria-label="روابط معلومات الموقع">
+          <a href="/about.html">من نحن</a><span aria-hidden="true"> · </span>
+          <a href="/privacy.html">سياسة الخصوصية</a><span aria-hidden="true"> · </span>
+          <a href="/terms.html">الشروط والأحكام</a><span aria-hidden="true"> · </span>
+          <a href="/contact.html">اتصل بنا</a>
+        </nav>
+      </footer>
     </div>
   );
 }
