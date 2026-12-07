@@ -1,7 +1,12 @@
+import Login from "./login/LoginPage";
+import Tasbeeh from './Tasbeeh'
+import PrayerTimes from './PrayerTimes'
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createQuran } from '@calgiellc/quran';
 import { MushafPages } from './MushafPages';
-import { MORNING_ADHKAR, EVENING_ADHKAR, SLEEP_ADHKAR, DUAS, HADITHS } from './data';
+import { AyahsView } from './AyahsView';
+import QuranAudio from './QuranAudio';
+import { MORNING_ADHKAR, PRAYER_ADHKAR, EVENING_ADHKAR, SLEEP_ADHKAR, DUAS, HADITHS } from './data';
 
 // ================= Quran — مصدر واحد =================
 const quran = createQuran();
@@ -50,7 +55,8 @@ const SURAH_NAMES: Record<number, string> = {
   111: 'المسد', 112: 'الإخلاص', 113: 'الفلق', 114: 'الناس',
 };
 
-const ALADHAN_URL = 'https://api.aladhan.com/v1/timingsByCoordinates?latitude=24.4977&longitude=44.3979&method=4';
+const ds=String(new Date().getDate()).padStart(2,"0")+"-"+String(new Date().getMonth()+1).padStart(2,"0")+"-"+new Date().getFullYear();
+const ALADHAN_URL = 'https://api.aladhan.com/v1/timings/"+ds+"?latitude=24.51&longitude=44.39&method=4';
 
 // ================= Storage =================
 const STORAGE_KEY = 'azkari_state_v1';
@@ -69,6 +75,15 @@ function saveState(patch: any) {
 
 // ================= Types =================
 type Ayah = { numberInSurah: number; text: string };
+
+function PageHero({ icon, title, sub }: { icon: string; title: string; sub?: string }) {
+  return (
+    <div className="hero">
+      <img src={`/img/${icon}.webp`} alt="" width="72" height="72" />
+      <div><h2>{title}</h2>{sub && <p>{sub}</p>}</div>
+    </div>
+  );
+}
 
 // ================= SurahPage =================
 function SurahPage({ id, onBack }: { id: number; onBack: () => void }) {
@@ -96,23 +111,19 @@ function SurahPage({ id, onBack }: { id: number; onBack: () => void }) {
         <h2>{SURAH_NAMES[id] ?? `سورة ${id}`}</h2>
         <span>{ayahs.length} آية</span>
       </div>
-      <MushafPages id={id} />
-      {id !== 1 && id !== 9 && <p className="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>}
-      <div className="ayahs">
-        {ayahs.map((a) => (
-          <span key={a.numberInSurah} className="ayah">
-            {a.text} <span className="ayah-num">﴿{a.numberInSurah}﴾</span>{' '}
-          </span>
-        ))}
-      </div>
+      <QuranAudio surahId={id} surahName={surahText(id)} />
+          <MushafPages id={id} />
+      <AyahsView id={id} ayahs={ayahs} />
+          
     </div>
   );
 }
 
 // ================= App =================
 export default function App() {
-  const [tab, setTab] = useState<'adhkar' | 'duas' | 'hadith' | 'tasbeeh' | 'quran' | 'prayer'>('adhkar');
-  const [dhikrType, setDhikrType] = useState<'morning' | 'evening' | 'sleep'>('morning');
+  const [tab, setTab] = useState<'adhkar' | 'duas' | 'hadith' | 'tasbeeh' | 'quran' | 'prayer' | 'login'>('adhkar');
+  const [duaSearch, setDuaSearch] = useState('');
+  const [dhikrType, setDhikrType] = useState<'morning' | 'evening' | 'sleep' | 'prayer'>('morning');
   const [counts, setCounts] = useState<Record<string, number>>(() => loadState().counts ?? {});
   const [tasbeeh, setTasbeeh] = useState(() => loadState().tasbeeh ?? 0);
   const [tasbeehTarget, setTasbeehTarget] = useState(33);
@@ -154,8 +165,8 @@ export default function App() {
 
   const prayerTimes = useMemo(() => {
     const fallback = [
-      { name: 'الفجر', time: '05:12' }, { name: 'الشروق', time: '06:35' }, { name: 'الظهر', time: '12:05' },
-      { name: 'العصر', time: '15:20' }, { name: 'المغرب', time: '17:35' }, { name: 'العشاء', time: '19:05' },
+      { name: 'الفجر', time: '05:09' }, { name: 'الشروق', time: '06:32' }, { name: 'الظهر', time: '11:53' },
+      { name: 'العصر', time: '14:54' }, { name: 'المغرب', time: '17:14' }, { name: 'العشاء', time: '18:44' },
     ];
     const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
     return fallback.map((p) => {
@@ -238,7 +249,7 @@ export default function App() {
     navigator.clipboard?.writeText(t).then(() => setBanner('تم النسخ')).catch(() => setBanner('تعذر النسخ'));
   }
 
-  const adhkar = { morning: MORNING_ADHKAR, evening: EVENING_ADHKAR, sleep: SLEEP_ADHKAR }[dhikrType];
+  const adhkar = { morning: MORNING_ADHKAR, evening: EVENING_ADHKAR, sleep: SLEEP_ADHKAR, prayer: PRAYER_ADHKAR }[dhikrType];
   const finished = adhkar.filter((d) => (counts[d.id] ?? 0) >= d.count).length;
 
   const filteredSurahs = useMemo(() => {
@@ -250,7 +261,7 @@ export default function App() {
 
   return (
     <div className="app" dir="rtl">
-      <header className="header">
+      <header className="header"><button onClick={()=>setTab('login')} style={{position:"absolute",top:12,left:16,padding:"8px 18px",borderRadius:12,background:"#0B5A3A",color:"#fff",border:"2px solid #C9A227"}}>{(() => { try { const u = JSON.parse(localStorage.getItem("azkari_current_user") || "null"); return u && u.name ? 'أهلاً، ' + u.name : 'دخول'; } catch { return 'دخول'; } })()}</button>
         <div className="brand"><img src="/img/logo.webp" alt="" width="56" height="56" /><h1>أذكاري</h1></div>
         <p>الدوادمي — الصلاة القادمة: {nextPrayer.name} {nextPrayer.time}</p>
         {banner && <div className="banner">{banner}</div>}
@@ -260,21 +271,23 @@ export default function App() {
         <button className={tab === 'adhkar' ? 'active' : ''} onClick={() => setTab('adhkar')}><img src="/img/sabah.webp" alt="" width="34" height="34" /><span>الأذكار</span></button>
         <button className={tab === 'duas' ? 'active' : ''} onClick={() => setTab('duas')}><img src="/img/duaa.webp" alt="" width="34" height="34" /><span>الأدعية</span></button>
         <button className={tab === 'hadith' ? 'active' : ''} onClick={() => setTab('hadith')}><img src="/img/hadith.webp" alt="" width="34" height="34" /><span>الأحاديث</span></button>
-        <button className={tab === 'tasbeeh' ? 'active' : ''} onClick={() => setTab('tasbeeh')}><img src="/img/tasbeeh.webp" alt="" width="34" height="34" /><span>السبحة</span></button>
-        <button className={tab === 'quran' ? 'active' : ''} onClick={() => setTab('quran')}><img src="/img/ayat.webp" alt="" width="34" height="34" /><span>القرآن</span></button>
-        <button className={tab === 'prayer' ? 'active' : ''} onClick={() => setTab('prayer')}><img src="/img/masaa.webp" alt="" width="34" height="34" /><span>الصلاة</span></button>
+        <button className={tab === 'tasbeeh' ? 'active' : ''} onClick={()=> setTab('tasbeeh')}><img src="/img/tasbeeh.webp" alt="" width="34" height="34" /><span>السبحة</span></button>
+      <button className={tab === 'quran' ? 'active' : ''} onClick={() => setTab('quran')}><img src="/img/ayat.webp" alt="" width="34" height="34" /><span>القرآن</span></button>
+        <button className={tab === 'prayer' ? 'active' : ''} onClick={() => setTab('prayer')}><img src="/img/meqat.webp" alt="" width="34" height="34" /><span>الصلاة</span></button>
       </nav>
 
       {tab === 'adhkar' && (
         <main>
+          <PageHero icon={dhikrType === 'morning' ? 'sabah' : dhikrType === 'sleep' ? 'sleep' : 'masaa'} title={{ morning: 'أذكار الصباح', evening: 'أذكار المساء', sleep: 'أذكار النوم', prayer: 'أذكار الصلاة' }[dhikrType]} sub="حصن المسلم اليومي" />
           <div className="seg">
             <button className={dhikrType === 'morning' ? 'active' : ''} onClick={() => setDhikrType('morning')}>أذكار الصباح</button>
             <button className={dhikrType === 'evening' ? 'active' : ''} onClick={() => setDhikrType('evening')}>أذكار المساء</button>
             <button className={dhikrType === 'sleep' ? 'active' : ''} onClick={() => setDhikrType('sleep')}>أذكار النوم</button>
+            <button className={dhikrType === 'prayer' ? 'active' : ''} onClick={() => setDhikrType('prayer')}>🕌 أذكار الصلاة</button>
           </div>
           <div className="progress">
             <span>أنجزت {finished} من {adhkar.length}</span>
-            <button onClick={() => setCounts((c) => { const n = { ...c }; adhkar.forEach((d) => delete n[d.id]); return n; })}>إعادة الكل</button>
+            <button style={{width:68,height:68,borderRadius:'50%',background:'#14532D',color:'white',border:'3px dotted #C9A227',fontSize:16,fontWeight:'bold',boxShadow:'0 4px 10px rgba(0,0,0,0.3)'}} onClick={() => setCounts((c) => { const n = { ...c }; adhkar.forEach((d) => delete n[d.id]); return n; })}>إعادة الكل</button>
           </div>
           {adhkar.map((d) => {
             const done = counts[d.id] ?? 0;
@@ -286,8 +299,8 @@ export default function App() {
                 {d.src && <small className="src">{d.src}</small>}
                 <div className="dhikr-row">
                   <span>المتبقي: {left} / {d.count}</span>
-                  <button onClick={() => setCounts((c) => ({ ...c, [d.id]: Math.min(d.count, (c[d.id] ?? 0) + 1) }))}>سبّح</button>
-                  <button onClick={() => setCounts((c) => ({ ...c, [d.id]: 0 }))}>إعادة</button>
+                  <button style={{width:68,height:68,borderRadius:'50%',background:'#14532D',color:'white',border:'3px dotted #C9A227',fontSize:16,fontWeight:'bold',boxShadow:'0 4px 10px rgba(0,0,0,0.3)'}} onClick={() => setCounts((c) => ({ ...c, [d.id]: Math.min(d.count, (c[d.id] ?? 0) + 1) }))}>📿 سبّح</button>
+                  <button style={{width:68,height:68,borderRadius:'50%',background:'#14532D',color:'white',border:'3px dotted #C9A227',fontSize:16,fontWeight:'bold',boxShadow:'0 4px 10px rgba(0,0,0,0.3)'}} onClick={() => setCounts((c) => ({ ...c, [d.id]: 0 }))}>إعادة</button>
                 </div>
               </div>
             );
@@ -296,24 +309,16 @@ export default function App() {
       )}
 
       {tab === 'tasbeeh' && (
-        <main className="tasbeeh">
-          <h2>السبحة الإلكترونية</h2>
-          <div className="tasbeeh-count">{tasbeeh}</div>
-          <p>الهدف: {tasbeehTarget}</p>
-          <div className="tasbeeh-actions">
-            <button onClick={() => setTasbeeh((v) => v + 1)}>سبّح</button>
-            <button onClick={() => setTasbeeh(0)}>تصفير</button>
-          </div>
-          <div className="targets">
-            {[33, 100, 500, 1000].map((t) => (
-              <button key={t} className={tasbeehTarget === t ? 'active' : ''} onClick={() => setTasbeehTarget(t)}>{t}</button>
-            ))}
-          </div>
-        </main>
-      )}
+<Tasbeeh/>
+)}
 
-      {tab === 'quran' && (
+{tab === 'login' && (
+<Login/>
+)}
+
+{tab === 'quran' && (
         <main>
+          {!selectedSurahId && <PageHero icon="ayat" title="القرآن الكريم" sub="114 سورة" />}
           <p className="quran-stats">
             الآيات الحقيقية المضمّنة: {QURAN_STATS.total} آية من {QURAN_STATS.totalAyahs}
             {' - '}
@@ -345,7 +350,9 @@ export default function App() {
 
       {tab === 'duas' && (
         <main>
-          {DUAS.map((d) => (
+          <PageHero icon="duaa" title="الأدعية" sub="من القرآن والسنة" />
+          <div style={{padding:"0 16px 12px"}}><input value={duaSearch} onChange={(e)=>setDuaSearch(e.target.value)} placeholder="🔍 ابحث في الأدعية..." style={{width:"100%",padding:"12px",borderRadius:"14px",border:"1px solid #C9A227",fontSize:"16px",textAlign:"right",background:"white"}} /></div>
+          {DUAS.filter((d)=>(d.title+d.text).includes(duaSearch)).map((d) => (
             <div key={d.id} className="dhikr-card">
               <h3>{d.title}</h3>
               <p>{d.text}</p>
@@ -358,6 +365,7 @@ export default function App() {
 
       {tab === 'hadith' && (
         <main>
+          <PageHero icon="hadith" title="الأحاديث" sub="من الأربعين النووية وغيرها" />
           {[{ h: todayHadith, today: true }, ...HADITHS.filter((x) => x.id !== todayHadith.id).map((h) => ({ h, today: false }))].map(({ h, today }) => (
             <div key={h.id} className={today ? 'dhikr-card today' : 'dhikr-card'}>
               {today && <h3>حديث اليوم</h3>}
@@ -371,7 +379,9 @@ export default function App() {
 
       {tab === 'prayer' && (
         <main>
-          <h2>مواقيت الصلاة — الدوادمي</h2>
+      
+      <PrayerTimes />
+      <PageHero icon="meqat" title="مواقيت الصلاة" sub="الدوادمي" />
           {prayerTimes.map((p) => (
             <div key={p.name} className={p.name === nextPrayer.name ? 'prayer-row next' : 'prayer-row'}>
               <span>{p.name}</span>
