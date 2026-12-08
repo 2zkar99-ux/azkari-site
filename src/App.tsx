@@ -1,4 +1,4 @@
-import Login from "./login/LoginPage";
+import AccountButton from "./auth/AccountButton";
 import Tasbeeh from './Tasbeeh'
 import PrayerTimes from './PrayerTimes'
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -121,7 +121,7 @@ function SurahPage({ id, onBack }: { id: number; onBack: () => void }) {
 
 // ================= App =================
 export default function App() {
-  const [tab, setTab] = useState<'adhkar' | 'duas' | 'hadith' | 'tasbeeh' | 'quran' | 'prayer' | 'login'>('adhkar');
+  const [tab, setTab] = useState<'adhkar' | 'duas' | 'hadith' | 'tasbeeh' | 'quran' | 'prayer'>('adhkar');
   const [duaSearch, setDuaSearch] = useState('');
   const [dhikrType, setDhikrType] = useState<'morning' | 'evening' | 'sleep' | 'prayer'>('morning');
   const [counts, setCounts] = useState<Record<string, number>>(() => loadState().counts ?? {});
@@ -261,7 +261,7 @@ export default function App() {
 
   return (
     <div className="app" dir="rtl">
-      <header className="header"><button onClick={()=>setTab('login')} style={{position:"absolute",top:12,left:16,padding:"8px 18px",borderRadius:12,background:"#0B5A3A",color:"#fff",border:"2px solid #C9A227"}}>{(() => { try { const u = JSON.parse(localStorage.getItem("azkari_current_user") || "null"); return u && u.name ? 'أهلاً، ' + u.name : 'دخول'; } catch { return 'دخول'; } })()}</button>
+      <header className="header"><AccountButton />
         <div className="brand"><img src="/img/logo.webp" alt="" width="56" height="56" /><h1>أذكاري</h1></div>
         <p>الدوادمي — الصلاة القادمة: {nextPrayer.name} {nextPrayer.time}</p>
         {banner && <div className="banner">{banner}</div>}
@@ -310,10 +310,6 @@ export default function App() {
 
       {tab === 'tasbeeh' && (
 <Tasbeeh/>
-)}
-
-{tab === 'login' && (
-<Login/>
 )}
 
 {tab === 'quran' && (
