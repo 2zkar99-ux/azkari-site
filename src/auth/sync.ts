@@ -69,9 +69,48 @@ async function pushDirty() {
 }
 
 // يسحب النسخة المحفوظة في الحساب؛ يرجع true إن غيّر قيماً محلية
+function mergeProgress(localValue: string, remoteValue: string): string {
+  try {
+    const local = JSON.parse(localValue) as Record<string, unknown>;
+    const remote = JSON.parse(remoteValue) as Record<string, unknown>;
+    if (!local || !remote || typeof local !== 'object' || typeof remote !== 'object' ||
+        Array.isArray(local) || Array.isArray(remote)) return localValue;
+
+    // عند أول تسجيل دخول لا نعرف قاعدة المقارنة؛ ندمج التقدم بدلاً من إسقاط بيانات الجهاز.
+    const merged: Record<string, unknown> = { ...remote, ...local };
+    const localCounts = local.counts && typeof local.counts === 'object' ? local.counts as Record<string, unknown> : {};
+    const remoteCounts = remote.counts && typeof remote.counts === 'object' ? remote.counts as Record<string, unknown> : {};
+    const counts: Record<string, number> = {};
+    for (const key of new Set([...Object.keys(localCounts), ...Object.keys(remoteCounts)])) {
+      const a = Number(localCounts[key] ?? 0);
+      const b = Number(remoteCounts[key] ?? 0);
+      counts[key] = Math.max(Number.isFinite(a) ? a : 0, Number.isFinite(b) ? b : 0);
+    }
+    if (local.counts !== undefined || remote.counts !== undefined) merged.counts = counts;
+
+    if (typeof local.tasbeeh === 'number' || typeof remote.tasbeeh === 'number') {
+      merged.tasbeeh = Math.max(
+        typeof local.tasbeeh === 'number' ? local.tasbeeh : 0,
+        typeof remote.tasbeeh === 'number' ? remote.tasbeeh : 0,
+      );
+    }
+    if (typeof local.alarmEnabled === 'boolean' || typeof remote.alarmEnabled === 'boolean') {
+      merged.alarmEnabled = local.alarmEnabled === true || remote.alarmEnabled === true;
+    }
+    return JSON.stringify(merged);
+  } catch {
+    // إذا تعذر تحليل البيانات، نحتفظ بنسخة الجهاز ولا نستبدلها بنسخة قد تكون غير متوافقة.
+    return localValue;
+  }
+}
+
 async function pull(): Promise<boolean> {
   if (!supabase || !userId) return false;
-  const { data, error } = await supabase.from('user_state').select('key,value,updated_at').in('key', [...keys]);
+  const { data, error } = await supabase
+    .from('user_state')
+    .select('key,value,updated_at')
+    .eq('user_id', userId)
+    .in('key', [...keys]);
   if (error || !data) { status.lastError = 'pull: ' + (error?.message ?? 'رد فارغ'); return false; }
   type Row = { key: string; value: string; updated_at: string };
   const remote = new Map<string, Row>((data as Row[]).map((r) => [r.key, r] as [string, Row]));
@@ -82,12 +121,19 @@ async function pull(): Promise<boolean> {
     const e = meta[k];
     const local = localStorage.getItem(k);
     if (r) {
-      const remoteMoved = !e || e.base !== r.updated_at;
-      // تعديلات محلية غير مرفوعة فوق نسخة معروفة تغلب، وإلا فنسخة الحساب الأحدث تغلب
+      const hasUnbasedLocalProgress = local !== null && (!e || e.base === null);
       const localEditsOnKnownBase = !!e && e.base !== null && e.dirty;
-      if (remoteMoved && !localEditsOnKnownBase) {
-        if (local !== r.value) { rawSet.call(localStorage, k, r.value as string); changed = true; }
-        meta[k] = { base: r.updated_at as string, dirty: false };
+
+      if (hasUnbasedLocalProgress) {
+        const merged = mergeProgress(local, r.value);
+        if (merged !== local) { rawSet.call(localStorage, k, merged); changed = true; }
+        meta[k] = { base: r.updated_at, dirty: merged !== r.value };
+      } else {
+        const remoteMoved = !e || e.base !== r.updated_at;
+        if (remoteMoved && !localEditsOnKnownBase) {
+          if (local !== r.value) { rawSet.call(localStorage, k, r.value); changed = true; }
+          meta[k] = { base: r.updated_at, dirty: false };
+        }
       }
     } else if (local !== null) {
       meta[k] = { base: null, dirty: true };
