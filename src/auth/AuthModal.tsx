@@ -17,6 +17,7 @@ function arabicError(message: string): string {
   if (m.includes('rate limit') || m.includes('too many')) return 'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة.';
   if (m.includes('invalid email') || m.includes('unable to validate email')) return 'صيغة البريد الإلكتروني غير صحيحة.';
   if (m.includes('provider is not enabled') || m.includes('unsupported provider')) return 'الدخول بحساب Google غير مفعّل بعد في إعدادات Supabase.';
+  if (m.includes('anonymous') && (m.includes('disabled') || m.includes('not enabled'))) return 'الدخول كضيف غير مفعّل. فعّل Anonymous Sign-Ins من إعدادات المصادقة في Supabase.';
   if (m.includes('failed to fetch') || m.includes('network')) return 'تعذّر الاتصال بالخادم، تأكد من الإنترنت.';
   return 'تعذّر إتمام العملية، حاول مرة أخرى.';
 }
@@ -52,6 +53,34 @@ export function AuthModal() {
     emailRef.current?.focus();
     return () => window.removeEventListener('keydown', onKey);
   }, [open, session]);
+
+  // دخول الضيف: إعادة استخدام الجلسة الحالية، وإن لم توجد ننشئ جلسة مجهولة واحدة.
+  async function continueAsGuest() {
+    if (!supabase || busy) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const { data: current, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (current.session) {
+        setSession(current.session);
+        setOpen(false);
+        return;
+      }
+
+      const { data, error } = await supabase.auth.signInAnonymously();
+      if (error) throw error;
+      if (!data.session) throw new Error('لم تُنشأ جلسة ضيف. حاول مرة أخرى.');
+      setSession(data.session);
+      setPassword('');
+      setOpen(false);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      setMsg({ type: 'err', text: message.includes('لم تُنشأ جلسة') ? message : arabicError(message) });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -144,8 +173,14 @@ export function AuthModal() {
         ) : session ? (
           <>
             <h2>أهلاً بك</h2>
-            <p className="auth-user">أنت مسجّل الدخول بالبريد:</p>
-            <p className="auth-email" dir="ltr">{session.user.email}</p>
+            {session.user.is_anonymous ? (
+              <p className="auth-user">أنت تستخدم أذكاري كضيف. يمكنك متابعة الأذكار وحفظ تقدمك على هذا الجهاز.</p>
+            ) : (
+              <>
+                <p className="auth-user">أنت مسجّل الدخول بالبريد:</p>
+                <p className="auth-email" dir="ltr">{session.user.email}</p>
+              </>
+            )}
             <details className="auth-debug">
               <summary>حالة المزامنة</summary>
               <p>المزامنة: {info.active ? 'نشطة' : 'غير نشطة'}</p>
@@ -177,6 +212,9 @@ export function AuthModal() {
                 <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" />
               </svg>
               المتابعة بحساب Google
+            </button>
+            <button type="button" className="auth-guest" onClick={continueAsGuest} disabled={busy}>
+              {busy ? 'جارٍ تجهيز جلسة الضيف…' : 'المتابعة كضيف'}
             </button>
             <p className="auth-or">أو بالبريد الإلكتروني</p>
             <div className="auth-tabs">
