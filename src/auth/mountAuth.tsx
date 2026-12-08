@@ -18,7 +18,7 @@ document.addEventListener(
   'click',
   (e) => {
     const el = (e.target as HTMLElement | null)?.closest('button, a') as HTMLElement | null;
-    if (!el || el.closest('#auth-root')) return;
+    if (!el || el.closest('#auth-root') || el.dataset.accountBtn) return;
     if (el.dataset.authBtn === '1' || LOGIN_LABELS.includes(labelOf(el))) {
       e.preventDefault();
       e.stopPropagation();
@@ -36,7 +36,7 @@ function findButton(): HTMLElement | null {
   if (button && document.contains(button)) return button;
   const all = document.querySelectorAll<HTMLElement>('button, a');
   for (const el of all) {
-    if (el.closest('#auth-root')) continue;
+    if (el.closest('#auth-root') || el.dataset.accountBtn) continue;
     if (el.dataset.authBtn === '1' || LOGIN_LABELS.includes(labelOf(el))) {
       el.dataset.authBtn = '1';
       el.dataset.authLabel ??= labelOf(el);
