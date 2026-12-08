@@ -46,6 +46,12 @@ function schedulePush(ms: number) {
 
 async function pushDirty() {
   if (!supabase || !userId) return;
+  const { data: authData, error: authError } = await supabase.auth.getSession();
+  const activeUserId = authData.session?.user.id ?? null;
+  if (authError || !activeUserId || activeUserId !== userId) {
+    if (authError) status.lastError = 'تعذّر التحقق من جلسة المستخدم قبل الحفظ.';
+    return;
+  }
   let failed = false;
   for (const k of keys) {
     if (!readMeta()[k]?.dirty) continue;
@@ -53,7 +59,7 @@ async function pushDirty() {
     if (value === null) continue;
     const { data, error } = await supabase
       .from('user_state')
-      .upsert({ user_id: userId, key: k, value }, { onConflict: 'user_id,key' })
+      .upsert({ user_id: activeUserId, key: k, value }, { onConflict: 'user_id,key' })
       .select('updated_at')
       .single();
     if (error || !data) { failed = true; status.lastError = error?.message ?? 'رد فارغ من الخادم'; continue; }
@@ -71,7 +77,17 @@ async function pushDirty() {
 // يسحب النسخة المحفوظة في الحساب؛ يرجع true إن غيّر قيماً محلية
 async function pull(): Promise<boolean> {
   if (!supabase || !userId) return false;
-  const { data, error } = await supabase.from('user_state').select('key,value,updated_at').in('key', [...keys]);
+  const { data: authData, error: authError } = await supabase.auth.getSession();
+  const activeUserId = authData.session?.user.id ?? null;
+  if (authError || !activeUserId || activeUserId !== userId) {
+    if (authError) status.lastError = 'تعذّر التحقق من جلسة المستخدم قبل القراءة.';
+    return false;
+  }
+  const { data, error } = await supabase
+    .from('user_state')
+    .select('key,value,updated_at')
+    .eq('user_id', activeUserId)
+    .in('key', [...keys]);
   if (error || !data) { status.lastError = 'pull: ' + (error?.message ?? 'رد فارغ'); return false; }
   type Row = { key: string; value: string; updated_at: string };
   const remote = new Map<string, Row>((data as Row[]).map((r) => [r.key, r] as [string, Row]));
@@ -105,8 +121,12 @@ function reloadOnce() {
 }
 
 export async function startSync(uid: string) {
-  if (userId === uid) return;
-  userId = uid;
+  if (!supabase) return;
+  const { data, error } = await supabase.auth.getSession();
+  const activeUserId = data.session?.user.id ?? null;
+  if (error || !activeUserId || activeUserId !== uid) return;
+  if (userId === activeUserId) return;
+  userId = activeUserId;
   installSyncHook();
   const changed = await pull();
   await pushDirty();
