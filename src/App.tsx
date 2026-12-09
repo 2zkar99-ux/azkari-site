@@ -129,7 +129,7 @@ export default function App() {
   const [tasbeeh, setTasbeeh] = useState(() => loadState().tasbeeh ?? 0);
   const [tasbeehTarget, setTasbeehTarget] = useState(33);
   const [playingId, setPlayingId] = useState<string | null>(null);
-  const audioRef = React.useRef<HTMLAudioElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const toggleDhikrAudio = (id: string, src: string) => {
     if (playingId === id) { audioRef.current?.pause(); setPlayingId(null); return; }
     if (audioRef.current) { audioRef.current.pause(); }
