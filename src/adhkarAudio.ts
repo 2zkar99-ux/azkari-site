@@ -67,7 +67,12 @@ const EXACT_AUDIO_MAP: Record<string, string> = {
   "dua119": "https://cdn.jsdelivr.net/gh/rn0x/Adhkar-json@main/audio/173.mp3",
   "dua121": "https://cdn.jsdelivr.net/gh/rn0x/Adhkar-json@main/audio/136.mp3",
   "dua124": "https://cdn.jsdelivr.net/gh/rn0x/Adhkar-json@main/audio/139.mp3",
-  "dua125": "https://cdn.jsdelivr.net/gh/rn0x/Adhkar-json@main/audio/61.mp3"
+  "dua125": "https://cdn.jsdelivr.net/gh/rn0x/Adhkar-json@main/audio/61.mp3",
+  "d10": "https://cdn.jsdelivr.net/gh/rn0x/Adhkar-json@main/audio/59.mp3",
+  "dua109": "https://cdn.jsdelivr.net/gh/rn0x/Adhkar-json@main/audio/18.mp3",
+  "dua113": "https://cdn.jsdelivr.net/gh/rn0x/Adhkar-json@main/audio/30.mp3",
+  "dua120": "https://cdn.jsdelivr.net/gh/rn0x/Adhkar-json@main/audio/167.mp3",
+  "dua122": "https://cdn.jsdelivr.net/gh/rn0x/Adhkar-json@main/audio/191.mp3"
 };
 
 export function getAudioById(id: string, surah?: any, title?: string): string | null {
