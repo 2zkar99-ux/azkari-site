@@ -313,7 +313,7 @@ export default function App() {
                   <span style={{ fontSize: 14, opacity: 0.9 }}>المتبقي: {left} / {d.count}</span>
                   <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
                     <button
-                      style={{ width: 64, height: 64, borderRadius: "50%", background: "#14532D", color: "white", border: "3px dotted #C9A227", fontSize: 15, fontWeight: "bold", boxShadow: "0 4px 10px rgba(0,0,0,0.3)", cursor: "pointer" }}
+                      style={{ width: 64, height: 64, borderRadius: "50%", padding: 0, display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, background: "#14532D", color: "white", border: "3px dotted #C9A227", fontSize: 15, fontWeight: "bold", boxShadow: "0 4px 10px rgba(0,0,0,0.3)", cursor: "pointer" }}
                       onClick={() => setCounts((c) => ({ ...c, [d.id]: Math.min(d.count, (c[d.id] ?? 0) + 1) }))}
                     >
                       سبّح
@@ -322,7 +322,7 @@ export default function App() {
                       const s = getDhikrAudio(d.text || "", (d as any).surah, (d as any).title);
                       return s ? (
                         <button
-                          style={{ width: 64, height: 64, borderRadius: "50%", background: playingId === d.id ? "#C9A227" : "#14532D", color: "white", border: "3px dotted #C9A227", fontSize: 14, fontWeight: "bold", boxShadow: "0 4px 10px rgba(0,0,0,0.3)", cursor: "pointer" }}
+                          style={{ width: 64, height: 64, borderRadius: "50%", padding: 0, display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, background: playingId === d.id ? "#C9A227" : "#14532D", color: "white", border: "3px dotted #C9A227", fontSize: 14, fontWeight: "bold", boxShadow: "0 4px 10px rgba(0,0,0,0.3)", cursor: "pointer" }}
                           onClick={() => toggleDhikrAudio(d.id, s)}
                         >
                           {playingId === d.id ? "إيقاف" : "استماع"}
@@ -330,7 +330,7 @@ export default function App() {
                       ) : null;
                     })()}
                     <button
-                      style={{ width: 64, height: 64, borderRadius: "50%", background: "#14532D", color: "white", border: "3px dotted #C9A227", fontSize: 15, fontWeight: "bold", boxShadow: "0 4px 10px rgba(0,0,0,0.3)", cursor: "pointer" }}
+                      style={{ width: 64, height: 64, borderRadius: "50%", padding: 0, display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, background: "#14532D", color: "white", border: "3px dotted #C9A227", fontSize: 15, fontWeight: "bold", boxShadow: "0 4px 10px rgba(0,0,0,0.3)", cursor: "pointer" }}
                       onClick={() => setCounts((c) => ({ ...c, [d.id]: 0 }))}
                     >
                       إعادة
