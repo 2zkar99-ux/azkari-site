@@ -309,21 +309,33 @@ export default function App() {
                 <h3>{d.title}</h3>
                 <p>{d.surah ? surahText(d.surah) : d.text}</p>
                 {d.src && <small className="src">{d.src}</small>}
-                <div className="dhikr-row">
-                  {(() => {
-                    const s = getDhikrAudio(d.text || "", (d as any).surah, (d as any).title);
-                    return s ? (
-                      <button
-                        style={{width:68,height:68,borderRadius:"50%",background:playingId===d.id?"#C9A227":"#14532D",color:"white",border:"3px dotted #C9A227",fontSize:14,fontWeight:"bold",boxShadow:"0 4px 10px rgba(0,0,0,0.3)"}}
-                        onClick={() => toggleDhikrAudio(d.id, s)}
-                      >
-                        {playingId===d.id ? "إيقاف" : "استماع"}
-                      </button>
-                    ) : null;
-                  })()}
-                  <span>المتبقي: {left} / {d.count}</span>
-                  <button style={{width:68,height:68,borderRadius:'50%',background:'#14532D',color:'white',border:'3px dotted #C9A227',fontSize:16,fontWeight:'bold',boxShadow:'0 4px 10px rgba(0,0,0,0.3)'}} onClick={() => setCounts((c) => ({ ...c, [d.id]: Math.min(d.count, (c[d.id] ?? 0) + 1) }))}>📿 سبّح</button>
-                  <button style={{width:68,height:68,borderRadius:'50%',background:'#14532D',color:'white',border:'3px dotted #C9A227',fontSize:16,fontWeight:'bold',boxShadow:'0 4px 10px rgba(0,0,0,0.3)'}} onClick={() => setCounts((c) => ({ ...c, [d.id]: 0 }))}>إعادة</button>
+                <div className="dhikr-row" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, marginTop: 14 }}>
+                  <span style={{ fontSize: 14, opacity: 0.9 }}>المتبقي: {left} / {d.count}</span>
+                  <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+                    <button
+                      style={{ width: 64, height: 64, borderRadius: "50%", background: "#14532D", color: "white", border: "3px dotted #C9A227", fontSize: 15, fontWeight: "bold", boxShadow: "0 4px 10px rgba(0,0,0,0.3)", cursor: "pointer" }}
+                      onClick={() => setCounts((c) => ({ ...c, [d.id]: Math.min(d.count, (c[d.id] ?? 0) + 1) }))}
+                    >
+                      سبّح
+                    </button>
+                    {(() => {
+                      const s = getDhikrAudio(d.text || "", (d as any).surah, (d as any).title);
+                      return s ? (
+                        <button
+                          style={{ width: 64, height: 64, borderRadius: "50%", background: playingId === d.id ? "#C9A227" : "#14532D", color: "white", border: "3px dotted #C9A227", fontSize: 14, fontWeight: "bold", boxShadow: "0 4px 10px rgba(0,0,0,0.3)", cursor: "pointer" }}
+                          onClick={() => toggleDhikrAudio(d.id, s)}
+                        >
+                          {playingId === d.id ? "إيقاف" : "استماع"}
+                        </button>
+                      ) : null;
+                    })()}
+                    <button
+                      style={{ width: 64, height: 64, borderRadius: "50%", background: "#14532D", color: "white", border: "3px dotted #C9A227", fontSize: 15, fontWeight: "bold", boxShadow: "0 4px 10px rgba(0,0,0,0.3)", cursor: "pointer" }}
+                      onClick={() => setCounts((c) => ({ ...c, [d.id]: 0 }))}
+                    >
+                      إعادة
+                    </button>
+                  </div>
                 </div>
               </div>
             );
