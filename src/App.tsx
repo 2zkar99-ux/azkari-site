@@ -388,20 +388,7 @@ export default function App() {
               <h3>{d.title}</h3>
               <p>{d.text}</p>
               {d.src && <small className="src">{d.src}</small>}
-              <div className="dhikr-row" style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 12 }}>
-                    {(() => {
-                      const s = getAudioById(d.id);
-                      return s ? (
-                        <button
-                          style={{ background: playingId === d.id ? "#C9A227" : "#14532D", color: "white", border: "1px solid #C9A227", borderRadius: 10, padding: "8px 18px", fontWeight: "bold", cursor: "pointer" }}
-                          onClick={() => toggleDhikrAudio(d.id, s)}
-                        >
-                          {playingId === d.id ? "⏸ إيقاف" : "🔊 استماع"}
-                        </button>
-                      ) : null;
-                    })()}
-                    <button onClick={() => copyText(d.text)}>نسخ</button>
-                  </div>
+              <div className="dhikr-row"><button onClick={() => copyText(d.text)}>نسخ</button></div>
             </div>
           ))}
         </main>
