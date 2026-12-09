@@ -129,12 +129,12 @@ export default function App() {
   const [tasbeeh, setTasbeeh] = useState(() => loadState().tasbeeh ?? 0);
   const [tasbeehTarget, setTasbeehTarget] = useState(33);
   const [playingId, setPlayingId] = useState<string | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const dhikrAudioRef = useRef<HTMLAudioElement | null>(null);
   const toggleDhikrAudio = (id: string, src: string) => {
-    if (playingId === id) { audioRef.current?.pause(); setPlayingId(null); return; }
-    if (audioRef.current) { audioRef.current.pause(); }
+    if (playingId === id) { dhikrAudioRef.current?.pause(); setPlayingId(null); return; }
+    if (dhikrAudioRef.current) { dhikrAudioRef.current.pause(); }
     const a = new Audio(src);
-    audioRef.current = a;
+    dhikrAudioRef.current = a;
     setPlayingId(id);
     a.onended = () => setPlayingId(null);
     a.play().catch(() => setPlayingId(null));
