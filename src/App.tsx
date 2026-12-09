@@ -283,7 +283,7 @@ export default function App() {
         <button className={tab === 'adhkar' ? 'active' : ''} onClick={() => setTab('adhkar')}><img src="/img/sabah.webp" alt="" width="34" height="34" /><span>الأذكار</span></button>
         <button className={tab === 'duas' ? 'active' : ''} onClick={() => setTab('duas')}><img src="/img/duaa.webp" alt="" width="34" height="34" /><span>الأدعية</span></button>
         <button className={tab === 'hadith' ? 'active' : ''} onClick={() => setTab('hadith')}><img src="/img/hadith.webp" alt="" width="34" height="34" /><span>الأحاديث</span></button>
-        <button className={tab === 'tasbeeh' ? 'active' : ''} onClick={()=> setTab('tasbeeh')}><img src="/img/tasbeeh.webp" alt="" width="34" height="34" /><span>السبحة</span></button>
+        <button className={tab === 'tasbeeh' ? 'active' : ''} onClick={()=> setTab('tasbeeh')}><img src="/img/tasbeeh.webp" alt="" width="34" height="34" /><span>التسبيح</span></button>
       <button className={tab === 'quran' ? 'active' : ''} onClick={() => setTab('quran')}><img src="/img/ayat.webp" alt="" width="34" height="34" /><span>القرآن</span></button>
         <button className={tab === 'prayer' ? 'active' : ''} onClick={() => setTab('prayer')}><img src="/img/meqat.webp" alt="" width="34" height="34" /><span>الصلاة</span></button>
       </nav>
