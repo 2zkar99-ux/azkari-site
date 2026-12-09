@@ -1,4 +1,4 @@
-import { getDhikrAudio, getDuaAudio, getHadithAudio } from "./adhkarAudio";
+import { getAudioById } from "./adhkarAudio";
 import AccountButton from "./auth/AccountButton";
 import Tasbeeh from './Tasbeeh'
 import PrayerTimes from './PrayerTimes'
@@ -319,7 +319,7 @@ export default function App() {
                       سبّح
                     </button>
                     {(() => {
-                      const s = getDhikrAudio(d.text || "", (d as any).surah, (d as any).title);
+                      const s = getAudioById(d.id, (d as any).surah, (d as any).title);
                       return s ? (
                         <button
                           style={{ width: 64, height: 64, borderRadius: "50%", padding: 0, display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, background: playingId === d.id ? "#C9A227" : "#14532D", color: "white", border: "3px dotted #C9A227", fontSize: 14, fontWeight: "bold", boxShadow: "0 4px 10px rgba(0,0,0,0.3)", cursor: "pointer" }}
@@ -390,7 +390,7 @@ export default function App() {
               {d.src && <small className="src">{d.src}</small>}
               <div className="dhikr-row" style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 12 }}>
                     {(() => {
-                      const s = getDuaAudio(d.text, d.src, d.title);
+                      const s = getAudioById(d.id);
                       return s ? (
                         <button
                           style={{ background: playingId === d.id ? "#C9A227" : "#14532D", color: "white", border: "1px solid #C9A227", borderRadius: 10, padding: "8px 18px", fontWeight: "bold", cursor: "pointer" }}
