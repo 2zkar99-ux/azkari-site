@@ -1,3 +1,4 @@
+import { getDhikrAudio } from './adhkarAudio';
 import AccountButton from "./auth/AccountButton";
 import Tasbeeh from './Tasbeeh'
 import PrayerTimes from './PrayerTimes'
@@ -127,6 +128,17 @@ export default function App() {
   const [counts, setCounts] = useState<Record<string, number>>(() => loadState().counts ?? {});
   const [tasbeeh, setTasbeeh] = useState(() => loadState().tasbeeh ?? 0);
   const [tasbeehTarget, setTasbeehTarget] = useState(33);
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const audioRef = React.useRef<HTMLAudioElement | null>(null);
+  const toggleDhikrAudio = (id: string, src: string) => {
+    if (playingId === id) { audioRef.current?.pause(); setPlayingId(null); return; }
+    if (audioRef.current) { audioRef.current.pause(); }
+    const a = new Audio(src);
+    audioRef.current = a;
+    setPlayingId(id);
+    a.onended = () => setPlayingId(null);
+    a.play().catch(() => setPlayingId(null));
+  };
   const [selectedSurahId, setSelectedSurahId] = useState<number | null>(null);
   const [banner, setBanner] = useState('');
   const [search, setSearch] = useState('');
@@ -298,6 +310,7 @@ export default function App() {
                 <p>{d.surah ? surahText(d.surah) : d.text}</p>
                 {d.src && <small className="src">{d.src}</small>}
                 <div className="dhikr-row">
+                  {(() => { const s = getDhikrAudio(d.text); return s ? (<button style={{width:68,height:68,borderRadius:'50%',background:playingId===d.id?'#C9A227':'#14532D',color:'white',border:'3px dotted #C9A227',fontSize:14,fontWeight:'bold',boxShadow:'0 4px 10px rgba(0,0,0,0.3)'}} onClick={() => toggleDhikrAudio(d.id, s)}>{playingId===d.id ? 'إيقاف' : 'استماع'}</button>) : null; })()}
                   <span>المتبقي: {left} / {d.count}</span>
                   <button style={{width:68,height:68,borderRadius:'50%',background:'#14532D',color:'white',border:'3px dotted #C9A227',fontSize:16,fontWeight:'bold',boxShadow:'0 4px 10px rgba(0,0,0,0.3)'}} onClick={() => setCounts((c) => ({ ...c, [d.id]: Math.min(d.count, (c[d.id] ?? 0) + 1) }))}>📿 سبّح</button>
                   <button style={{width:68,height:68,borderRadius:'50%',background:'#14532D',color:'white',border:'3px dotted #C9A227',fontSize:16,fontWeight:'bold',boxShadow:'0 4px 10px rgba(0,0,0,0.3)'}} onClick={() => setCounts((c) => ({ ...c, [d.id]: 0 }))}>إعادة</button>
