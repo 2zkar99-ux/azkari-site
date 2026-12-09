@@ -1078,22 +1078,34 @@ const cleanText = (s: string) => (s || "")
   .replace(/\s+/g, " ")
   .trim();
 
-export function getDhikrAudio(text: string, surah?: string, title?: string): string | null {
-  if (surah === "kursi") return "/audio/ar_7esn_AlMoslem_by_Doors_075.mp3";
-  if (surah === "ikhlas") return "/audio/ar_7esn_AlMoslem_by_Doors_076.mp3";
-  if (surah === "falaq") return "/audio/ar_7esn_AlMoslem_by_Doors_076.mp3";
-  if (surah === "nas") return "/audio/ar_7esn_AlMoslem_by_Doors_076.mp3";
+export function getDhikrAudio(text: string, surah?: any, title?: string): string | null {
+  const t = cleanText(title || "");
+  const s = String(surah || "").toLowerCase();
+
+  // 1. دعم آية الكرسي والمعوذات سواء من surah أو من العنوان
+  if (t.includes("الكرسي") || s.includes("kursi") || s === "2") return "/audio/ar_7esn_AlMoslem_by_Doors_075.mp3";
+  if (t.includes("الاخلاص") || t.includes("الفلق") || t.includes("الناس") || s.includes("ikhlas") || s.includes("falaq") || s.includes("nas") || s === "112" || s === "113" || s === "114") {
+    return "/audio/ar_7esn_AlMoslem_by_Doors_076.mp3";
+  }
 
   const c = cleanText(text);
-  if (!c || c.length < 6) return null;
+  if (!c || c.length < 5) return null;
 
-  // 1. مطابقة مباشرة لأول 25 حرفاً داخل النص الكامل للملف الصوتي
-  const sub25 = c.slice(0, 25);
-  let found = AUDIO_ENTRIES.find(e => e.key.includes(sub25) || sub25.includes(e.key.slice(0, 25)));
+  // 2. البحث في قاعدة الصوتيات باستخدام أول 20 حرفاً أو 12 حرفاً
+  const p20 = c.slice(0, 20);
+  let found = AUDIO_ENTRIES.find(e => e.key.includes(p20) || p20.includes(e.key.slice(0, 20)));
   if (found) return found.file;
 
-  // 2. مطابقة بأول 15 حرفاً (لتجاوز المقدمات أو الأقواس)
-  const sub15 = c.slice(0, 15);
-  found = AUDIO_ENTRIES.find(e => e.key.includes(sub15));
-  return found ? found.file : null;
+  const p12 = c.slice(0, 12);
+  found = AUDIO_ENTRIES.find(e => e.key.includes(p12));
+  if (found) return found.file;
+
+  // 3. البحث بكلمات من منتصف الذكر (لتجاوز المقدمات مثل البسملة أو الاستعاذة)
+  if (c.length > 25) {
+    const mid = c.slice(10, 25);
+    found = AUDIO_ENTRIES.find(e => e.key.includes(mid));
+    if (found) return found.file;
+  }
+
+  return null;
 }
