@@ -1,4 +1,3 @@
-// ملف مربوط تلقائياً بأصوات الأذكار
 const AUDIO_ENTRIES = [
   {
     "key": "اعوذ بالله من الشيطان الرجيم الله لا اله الا ",
@@ -1071,17 +1070,30 @@ const AUDIO_ENTRIES = [
 ];
 
 const cleanText = (s: string) => (s || "")
-  .replace(/[\u064B-\u065F\u0670]/g, "")
-  .replace(/[أإآ]/g, "ا")
+  .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+  .replace(/[أإآٱ]/g, "ا")
   .replace(/ة/g, "ه")
   .replace(/ى/g, "ي")
   .replace(/[^\u0600-\u06FF\s]/g, "")
   .replace(/\s+/g, " ")
   .trim();
 
-export function getDhikrAudio(text: string): string | null {
-  const c = cleanText(text).slice(0, 45);
-  if (!c || c.length < 10) return null;
-  const found = AUDIO_ENTRIES.find(e => e.key.includes(c) || c.includes(e.key));
+export function getDhikrAudio(text: string, surah?: string, title?: string): string | null {
+  if (surah === "kursi") return "/audio/ar_7esn_AlMoslem_by_Doors_075.mp3";
+  if (surah === "ikhlas") return "/audio/ar_7esn_AlMoslem_by_Doors_076.mp3";
+  if (surah === "falaq") return "/audio/ar_7esn_AlMoslem_by_Doors_076.mp3";
+  if (surah === "nas") return "/audio/ar_7esn_AlMoslem_by_Doors_076.mp3";
+
+  const c = cleanText(text);
+  if (!c || c.length < 6) return null;
+
+  // 1. مطابقة مباشرة لأول 25 حرفاً داخل النص الكامل للملف الصوتي
+  const sub25 = c.slice(0, 25);
+  let found = AUDIO_ENTRIES.find(e => e.key.includes(sub25) || sub25.includes(e.key.slice(0, 25)));
+  if (found) return found.file;
+
+  // 2. مطابقة بأول 15 حرفاً (لتجاوز المقدمات أو الأقواس)
+  const sub15 = c.slice(0, 15);
+  found = AUDIO_ENTRIES.find(e => e.key.includes(sub15));
   return found ? found.file : null;
 }
