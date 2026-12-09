@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
 import './auth/mountAuth';
+import './legal/mountLegal';
 
 const _today = new Date().toDateString();
 if (localStorage.getItem("azkari_day") !== _today) {

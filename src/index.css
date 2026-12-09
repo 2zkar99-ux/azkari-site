@@ -172,3 +172,7 @@ tajweed.ghunnah { color: #ff7e1e; }
 .auth-debug summary{cursor:pointer;font-weight:700}
 .auth-debug p{margin:6px 0 2px}
 .auth-debug ul{margin:2px 0 6px;padding-inline-start:18px;word-break:break-all}
+
+/* legal-links */
+.legal-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;padding:18px 14px 110px;font-size:.85rem}
+.legal-links a{color:var(--muted);text-decoration:underline}
