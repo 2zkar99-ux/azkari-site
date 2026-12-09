@@ -291,10 +291,10 @@ export default function App() {
       {tab === 'adhkar' && (
         <main>
           <PageHero icon={dhikrType === 'morning' ? 'sabah' : dhikrType === 'sleep' ? 'sleep' : 'masaa'} title={{ morning: 'أذكار الصباح', evening: 'أذكار المساء', sleep: 'أذكار النوم', prayer: 'أذكار الصلاة' }[dhikrType]} sub="حصن المسلم اليومي" />
-          <div className="seg">
-            <button className={dhikrType === 'morning' ? 'active' : ''} onClick={() => setDhikrType('morning')}>أذكار الصباح</button>
-            <button className={dhikrType === 'evening' ? 'active' : ''} onClick={() => setDhikrType('evening')}>أذكار المساء</button>
-            <button className={dhikrType === 'sleep' ? 'active' : ''} onClick={() => setDhikrType('sleep')}>أذكار النوم</button>
+          <div className="seg" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            <button className={dhikrType === 'morning' ? 'active' : ''} onClick={() => setDhikrType('morning')}>🌞 أذكار الصباح</button>
+            <button className={dhikrType === 'evening' ? 'active' : ''} onClick={() => setDhikrType('evening')}>🌙 أذكار المساء</button>
+            <button className={dhikrType === 'sleep' ? 'active' : ''} onClick={() => setDhikrType('sleep')}>🌛 أذكار النوم</button>
             <button className={dhikrType === 'prayer' ? 'active' : ''} onClick={() => setDhikrType('prayer')}>🕌 أذكار الصلاة</button>
           </div>
           <div className="progress">
