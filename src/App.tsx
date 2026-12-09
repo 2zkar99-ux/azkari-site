@@ -290,7 +290,7 @@ export default function App() {
 
       {tab === 'adhkar' && (
         <main>
-          <PageHero icon={dhikrType === 'morning' ? 'sabah' : dhikrType === 'sleep' ? 'sleep' : 'masaa'} title={{ morning: 'أذكار الصباح', evening: 'أذكار المساء', sleep: 'أذكار النوم', prayer: 'أذكار الصلاة' }[dhikrType]} sub="حصن المسلم اليومي" />
+          <PageHero icon={dhikrType === 'morning' ? 'sabah' : dhikrType === 'sleep' ? 'sleep' : dhikrType === 'prayer' ? 'prayer' : 'masaa'} title={{ morning: 'أذكار الصباح', evening: 'أذكار المساء', sleep: 'أذكار النوم', prayer: 'أذكار الصلاة' }[dhikrType]} sub="حصن المسلم اليومي" />
           <div className="seg" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <button className={dhikrType === 'morning' ? 'active' : ''} onClick={() => setDhikrType('morning')}>🌞 أذكار الصباح</button>
             <button className={dhikrType === 'evening' ? 'active' : ''} onClick={() => setDhikrType('evening')}>🌙 أذكار المساء</button>
