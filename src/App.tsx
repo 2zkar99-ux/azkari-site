@@ -1,3 +1,4 @@
+import { getDhikrAudio } from './adhkarAudio';
 import AccountButton from "./auth/AccountButton";
 import Tasbeeh from './Tasbeeh'
 import PrayerTimes from './PrayerTimes'
@@ -127,6 +128,17 @@ export default function App() {
   const [counts, setCounts] = useState<Record<string, number>>(() => loadState().counts ?? {});
   const [tasbeeh, setTasbeeh] = useState(() => loadState().tasbeeh ?? 0);
   const [tasbeehTarget, setTasbeehTarget] = useState(33);
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const audioRef = React.useRef<HTMLAudioElement | null>(null);
+  const toggleDhikrAudio = (id: string, src: string) => {
+    if (playingId === id) { audioRef.current?.pause(); setPlayingId(null); return; }
+    if (audioRef.current) { audioRef.current.pause(); }
+    const a = new Audio(src);
+    audioRef.current = a;
+    setPlayingId(id);
+    a.onended = () => setPlayingId(null);
+    a.play().catch(() => setPlayingId(null));
+  };
   const [selectedSurahId, setSelectedSurahId] = useState<number | null>(null);
   const [banner, setBanner] = useState('');
   const [search, setSearch] = useState('');
