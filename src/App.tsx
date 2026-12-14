@@ -131,7 +131,7 @@ function SurahPage({ id, onBack }: { id: number; onBack: () => void }) {
 export default function App() {
   const [tab, setTab] = useState<'adhkar' | 'duas' | 'hadith' | 'tasbeeh' | 'quran' | 'prayer'>('adhkar');
   const [duaSearch, setDuaSearch] = useState('');
-  const [dhikrType, setDhikrType] = useState<'morning' | 'evening' | 'sleep' | 'prayer'>('morning');
+  const [dhikrType, setDhikrType] = useState<'morning' | 'evening' | 'sleep' | 'prayer'>(() => { const q = new URLSearchParams(location.search).get('dhikr'); return q === 'evening' || q === 'sleep' || q === 'prayer' ? q : 'morning'; });
   const [counts, setCounts] = useState<Record<string, number>>(() => loadState().counts ?? {});
   const [tasbeeh, setTasbeeh] = useState(() => loadState().tasbeeh ?? 0);
   const [tasbeehTarget, setTasbeehTarget] = useState(33);
