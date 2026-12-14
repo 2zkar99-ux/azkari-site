@@ -55,8 +55,16 @@ const SURAH_NAMES: Record<number, string> = {
   111: 'المسد', 112: 'الإخلاص', 113: 'الفلق', 114: 'الناس',
 };
 
-const ds=String(new Date().getDate()).padStart(2,"0")+"-"+String(new Date().getMonth()+1).padStart(2,"0")+"-"+new Date().getFullYear();
-const ALADHAN_URL = 'https://api.aladhan.com/v1/timings/"+ds+"?latitude=24.51&longitude=44.39&method=4';
+// وقت الدوادمي دائماً بتوقيت Asia/Riyadh، لا بتوقيت جهاز الزائر
+function riyadhParts(offsetDays = 0) {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const v: Record<string, string> = {};
+  parts.forEach((x) => { v[x.type] = x.value; });
+  const d = new Date(Date.UTC(Number(v.year), Number(v.month) - 1, Number(v.day) + offsetDays));
+  const ds = String(d.getUTCDate()).padStart(2, '0') + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + d.getUTCFullYear();
+  return { ds, min: Number(v.hour) * 60 + Number(v.minute) };
+}
+const aladhanUrl = (ds: string) => 'https://api.aladhan.com/v1/timings/' + ds + '?latitude=24.51&longitude=44.39&method=4';
 
 // ================= Storage =================
 const STORAGE_KEY = 'azkari_state_v1';
@@ -131,20 +139,14 @@ export default function App() {
   const [banner, setBanner] = useState('');
   const [search, setSearch] = useState('');
   const [alarmEnabled, setAlarmEnabled] = useState(() => loadState().alarmEnabled ?? false);
-  const [nowMin, setNowMin] = useState(() => {
-    const d = new Date();
-    return d.getHours() * 60 + d.getMinutes();
-  });
+  const [nowMin, setNowMin] = useState(() => riyadhParts().min);
 
   // SW register داخل useEffect
   useEffect(() => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
-    const t = setInterval(() => {
-      const d = new Date();
-      setNowMin(d.getHours() * 60 + d.getMinutes());
-    }, 30000);
+    const t = setInterval(() => setNowMin(riyadhParts().min), 30000);
     return () => clearInterval(t);
   }, []);
 
@@ -153,13 +155,19 @@ export default function App() {
 
   // مواقيت الدوادمي — من Aladhan (أم القرى) مع قيم احتياطية عند انقطاع الاتصال
   const [live, setLive] = useState<Record<string, string> | null>(null);
+  const [tomorrowFajr, setTomorrowFajr] = useState('');
   useEffect(() => {
-    fetch(ALADHAN_URL)
+    fetch(aladhanUrl(riyadhParts().ds))
       .then((r) => r.json())
       .then((j) => {
         const t = j?.data?.timings;
         if (t) setLive({ 'الفجر': t.Fajr, 'الشروق': t.Sunrise, 'الظهر': t.Dhuhr, 'العصر': t.Asr, 'المغرب': t.Maghrib, 'العشاء': t.Isha });
       })
+      .catch(() => {});
+    // بعد العشاء الصلاة القادمة فجر الغد، لا فجر اليوم
+    fetch(aladhanUrl(riyadhParts(1).ds))
+      .then((r) => r.json())
+      .then((j) => { const f = j?.data?.timings?.Fajr; if (f) setTomorrowFajr(String(f).slice(0, 5)); })
       .catch(() => {});
   }, []);
 
@@ -177,8 +185,9 @@ export default function App() {
 
   const nextPrayer = useMemo(() => {
     const upcoming = prayerTimes.find((p) => p.min > nowMin);
-    return upcoming ?? prayerTimes[0];
-  }, [prayerTimes, nowMin]);
+    if (upcoming) return upcoming;
+    return tomorrowFajr ? { name: 'الفجر', time: tomorrowFajr, min: prayerTimes[0].min } : prayerTimes[0];
+  }, [prayerTimes, nowMin, tomorrowFajr]);
 
   function loadAyahs(surahNumber: number) {
     setSelectedSurahId(surahNumber);
