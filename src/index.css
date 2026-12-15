@@ -183,3 +183,5 @@ tajweed.ghunnah { color: #ff7e1e; }
 .auth-card .auth-remember input{width:auto;margin:0;accent-color:var(--emerald)}
 .auth-forgot{border:0;background:transparent;color:var(--emerald);font-weight:700;font-size:.9rem;cursor:pointer;padding:0}
 .auth-captcha{margin-top:12px;display:flex;justify-content:center}
+
+.countdown{color:#f2d67a;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px}
