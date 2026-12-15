@@ -18,6 +18,14 @@ if (localStorage.getItem("azkari_day") !== _today) {
   localStorage.setItem("azkari_day", _today);
 }
 
+// Capture the install event as early as possible so it is never missed
+// if Chrome fires it before the InstallPrompt component mounts.
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  (window as unknown as { __azkariInstallPrompt?: Event }).__azkariInstallPrompt = e;
+  window.dispatchEvent(new Event("azkari-install-ready"));
+});
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
 }
