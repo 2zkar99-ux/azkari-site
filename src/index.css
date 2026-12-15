@@ -19,7 +19,7 @@ button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 .app{max-width:720px;margin:0 auto;padding:0 14px calc(24px + env(safe-area-inset-bottom))}
-.header{margin:0 -14px 14px;padding:calc(18px + env(safe-area-inset-top)) 20px 20px;background:var(--emerald-deep);color:#f4eedc;border-radius:0 0 28px 28px;border-bottom:3px solid var(--gold)}
+.header{margin:0 -14px 14px;padding:calc(18px + env(safe-area-inset-top)) 20px 20px;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.08) 38%,rgba(255,255,255,0) 58%,rgba(0,0,0,.22)),linear-gradient(135deg,#1d8563,#0b3d2e 55%,#05231a);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -18px 28px rgba(0,0,0,.28),0 10px 24px rgba(5,35,26,.35);color:#f4eedc;border-radius:0 0 28px 28px;border-bottom:3px solid var(--gold)}
 .header h1{margin:0;font-family:'Amiri',serif;font-size:2.4rem;line-height:1.2;color:#f2d67a}
 .header p{margin:4px 0 0;font-weight:600;opacity:.92}
 .banner{margin-top:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.12);font-size:.9rem}
