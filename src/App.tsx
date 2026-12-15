@@ -3,7 +3,8 @@ import Tasbeeh from './Tasbeeh'
 import PrayerTimes from './PrayerTimes'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createQuran } from '@calgiellc/quran';
-import { MushafPages } from './MushafPages';
+import { MushafPages, SURAH_START_PAGES } from './MushafPages';
+import { Wird } from './Wird';
 import { AyahsView } from './AyahsView';
 import QuranAudio from './QuranAudio';
 import { MORNING_ADHKAR, PRAYER_ADHKAR, EVENING_ADHKAR, SLEEP_ADHKAR, DUAS, HADITHS, DHIKR_AUDIO } from './data';
@@ -109,7 +110,7 @@ function PageHero({ icon, title, sub }: { icon: string; title: string; sub?: str
 }
 
 // ================= SurahPage =================
-function SurahPage({ id, onBack }: { id: number; onBack: () => void }) {
+function SurahPage({ id, onBack, initialPage }: { id: number; onBack: () => void; initialPage?: number }) {
   const [ayahs, setAyahs] = useState<Ayah[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -135,7 +136,7 @@ function SurahPage({ id, onBack }: { id: number; onBack: () => void }) {
         <span>{ayahs.length} آية</span>
       </div>
       <QuranAudio surahId={id} surahName={surahText(id)} />
-          <MushafPages id={id} />
+          <MushafPages id={id} initialPage={initialPage} />
       <AyahsView id={id} ayahs={ayahs} />
           
     </div>
@@ -160,6 +161,7 @@ export default function App() {
   const [tasbeeh, setTasbeeh] = useState(() => loadState().tasbeeh ?? 0);
   const [tasbeehTarget, setTasbeehTarget] = useState(33);
     const [selectedSurahId, setSelectedSurahId] = useState<number | null>(null);
+  const [wirdPage, setWirdPage] = useState<number | undefined>(undefined);
   const [banner, setBanner] = useState('');
   const [playingId, setPlayingId] = useState('');
   const [loadingId, setLoadingId] = useState('');
@@ -376,7 +378,7 @@ export default function App() {
         <button className={tab === 'duas' ? 'active' : ''} onClick={() => setTab('duas')}><img src="/img/duaa.webp" alt="" width="34" height="34" /><span>الأدعية</span></button>
         <button className={tab === 'hadith' ? 'active' : ''} onClick={() => setTab('hadith')}><img src="/img/hadith.webp" alt="" width="34" height="34" /><span>الأحاديث</span></button>
         <button className={tab === 'tasbeeh' ? 'active' : ''} onClick={()=> setTab('tasbeeh')}><img src="/img/tasbeeh.webp" alt="" width="34" height="34" /><span>التسبيح</span></button>
-      <button className={tab === 'quran' ? 'active' : ''} onClick={() => setTab('quran')}><img src="/img/ayat.webp" alt="" width="34" height="34" /><span>القرآن</span></button>
+      <button className={tab === 'quran' ? 'active' : ''} onClick={() => setTab('quran')}><img src="/img/ayat.webp" alt="" width="34" height="34" /><span>المصحف</span></button>
         <button className={tab === 'prayer' ? 'active' : ''} onClick={() => setTab('prayer')}><img src="/img/meqat.webp" alt="" width="34" height="34" /><span>الصلاة</span></button>
       </nav>
 
@@ -453,7 +455,7 @@ export default function App() {
 
 {tab === 'quran' && (
         <main>
-          {!selectedSurahId && <PageHero icon="ayat" title="القرآن الكريم" sub="114 سورة" />}
+          {!selectedSurahId && <PageHero icon="ayat" title="المصحف" sub="وردك اليومي و114 سورة" />}
           <p className="quran-stats">
             الآيات الحقيقية المضمّنة: {QURAN_STATS.total} آية من {QURAN_STATS.totalAyahs}
             {' - '}
@@ -461,9 +463,10 @@ export default function App() {
           </p>
           {QURAN_STATS.verified && <p className="verified">✅ القرآن كامل وموثّق</p>}
           {selectedSurahId ? (
-            <SurahPage id={selectedSurahId} onBack={() => setSelectedSurahId(null)} />
+            <SurahPage id={selectedSurahId} initialPage={wirdPage} onBack={() => { setSelectedSurahId(null); setWirdPage(undefined); }} />
           ) : (
             <>
+              <Wird onRead={(page) => { const id = SURAH_START_PAGES.reduce((acc, p, i) => (p <= page ? i + 1 : acc), 1); setWirdPage(page); loadAyahs(id); }} />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}

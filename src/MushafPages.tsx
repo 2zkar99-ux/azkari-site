@@ -48,10 +48,10 @@ async function loadAll(p: number): Promise<PageData> {
 
 type Mode = 'mushaf' | 'tajweed';
 
-export function MushafPages({ id }: { id: number }) {
+export function MushafPages({ id, initialPage }: { id: number; initialPage?: number }) {
   const first = SURAH_START_PAGES[id - 1];
   const last = id === 114 ? TOTAL_PAGES : SURAH_START_PAGES[id]; // قد تشمل صفحة بداية السورة التالية
-  const [page, setPage] = useState(first);
+  const [page, setPage] = useState(() => Math.min(Math.max(initialPage ?? first, first), last));
   const [mode, setMode] = useState<Mode>(() => {
     try { return localStorage.getItem('azkari_mushaf_mode') === 'tajweed' ? 'tajweed' : 'mushaf'; } catch { return 'mushaf'; }
   });
@@ -65,7 +65,7 @@ export function MushafPages({ id }: { id: number }) {
     try { localStorage.setItem('azkari_mushaf_mode', m); } catch { /* التخزين غير متاح */ }
   }
 
-  useEffect(() => { setPage(first); }, [first]);
+  useEffect(() => { setPage(Math.min(Math.max(initialPage ?? first, first), last)); }, [first, initialPage, last]);
 
   useEffect(() => {
     let alive = true;
