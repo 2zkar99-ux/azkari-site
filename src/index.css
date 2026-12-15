@@ -187,3 +187,33 @@ tajweed.ghunnah { color: #ff7e1e; }
 .auth-captcha{margin-top:12px;display:flex;justify-content:center}
 
 .countdown{color:#f2d67a;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px}
+
+/* الورد اليومي في المصحف */
+.wird{margin-bottom:14px}
+.wird-card{padding:18px;border-radius:20px;color:#f4eedc;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 45%),linear-gradient(135deg,#14684f,#0b3d2e 60%,#05231a);border:2px solid var(--gold);box-shadow:0 10px 24px rgba(5,35,26,.3);text-align:center}
+.wird-label{margin:0;font-weight:800;color:#f2d67a}
+.wird-range{margin:2px 0 0;font-size:2.6rem;font-weight:800;line-height:1.2}
+.wird-pages{margin:0 0 12px;opacity:.9;font-weight:700}
+.wird-main{width:100%;padding:14px;border:0;border-radius:16px;background:linear-gradient(180deg,#f2d67a,#d9a93b);color:#17382e;font-size:1.15rem;font-weight:800}
+.wird-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.wird-row button{padding:11px;border:1px solid rgba(255,255,255,.35);border-radius:14px;background:rgba(255,255,255,.14);color:#f4eedc;font-weight:800}
+.wird-count{margin:10px 0 0;opacity:.92;font-size:.92rem}
+.wird-done{font-size:1.2rem;font-weight:800;color:#f2d67a}
+.wird-progress{height:10px;margin:14px 0 4px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.wird-progress div{height:100%;background:linear-gradient(90deg,#33b98b,#f2d67a);transition:width .4s}
+.wird-meta{margin:0;font-size:.88rem;opacity:.9}
+.wird-options{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-weight:700}
+.wird-options button{min-width:42px;padding:6px 10px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.1);color:#f4eedc;font-weight:800}
+.wird-options button.active{background:#f2d67a;color:#17382e;border-color:#f2d67a}
+.wird-options input{width:76px;padding:6px 10px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.12);color:#f4eedc;text-align:center}
+.wird-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.wird-stats div{padding:12px 6px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:center}
+.wird-stats b{display:block;font-size:1.25rem;color:var(--emerald)}
+.wird-stats span{color:var(--muted);font-size:.88rem;font-weight:700}
+.wird-week{margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.wird-week p{margin:0 0 8px;font-weight:800}
+.wird-week div{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.wird-week span{font-size:.78rem;color:var(--muted);font-weight:700}
+.wird-week i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 2px;border-radius:50%;background:var(--soft);font-style:normal}
+.wird-week span.done i{background:var(--emerald);color:#fff}
+.wird-week span.today i{border:2px dashed var(--gold);color:var(--gold)}
