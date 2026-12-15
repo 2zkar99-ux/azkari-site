@@ -1,9 +1,9 @@
 export default function SocialLinks() {
   return (
-    <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 9999, background: "#0b3d2e", borderTop: "2px solid #c9a227", padding: "10px 12px", display: "flex", justifyContent: "center", alignItems: "center", gap: "14px", direction: "rtl" }}>
+    <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 9999, background: "linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,.08) 38%, rgba(255,255,255,0) 58%, rgba(0,0,0,.22)), linear-gradient(135deg, #1d8563, #0b3d2e 55%, #05231a)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.45), inset 0 -14px 22px rgba(0,0,0,.28), 0 -8px 20px rgba(5,35,26,.35)", borderTop: "2px solid #c9a227", padding: "10px 12px", display: "flex", justifyContent: "center", alignItems: "center", gap: "14px", direction: "rtl" }}>
       <span style={{ color: "#fff", fontWeight: "bold" }}>تابعنا</span>
-      <a href="https://www.instagram.com/2zkar.99" target="_blank" rel="noreferrer" style={{ color: "#fff", background: "#1a5c44", padding: "6px 14px", borderRadius: "20px", textDecoration: "none" }}>انستقرام</a>
-      <a href="https://t.me/azkary777" target="_blank" rel="noreferrer" style={{ color: "#fff", background: "#1a5c44", padding: "6px 14px", borderRadius: "20px", textDecoration: "none" }}>تيليجرام</a>
+      <a href="https://www.instagram.com/2zkar.99" target="_blank" rel="noreferrer" style={{ color: "#fff", background: "linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.05) 55%, rgba(0,0,0,.18)), linear-gradient(135deg, #2a9a72, #145c44)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.5), 0 4px 10px rgba(0,0,0,.3)", padding: "6px 14px", borderRadius: "20px", textDecoration: "none" }}>انستقرام</a>
+      <a href="https://t.me/azkary777" target="_blank" rel="noreferrer" style={{ color: "#fff", background: "linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.05) 55%, rgba(0,0,0,.18)), linear-gradient(135deg, #2a9a72, #145c44)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.5), 0 4px 10px rgba(0,0,0,.3)", padding: "6px 14px", borderRadius: "20px", textDecoration: "none" }}>تيليجرام</a>
     </div>
   );
 }
