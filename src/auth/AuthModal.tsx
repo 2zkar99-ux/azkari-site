@@ -25,9 +25,13 @@ export function AuthModal() {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>('login');
   const [session, setSession] = useState<Session | null>(null);
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => localStorage.getItem('azkari_remember_email') ?? '');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [remember, setRemember] = useState(() => localStorage.getItem('azkari_remember') !== '0');
+  const [captchaToken, setCaptchaToken] = useState('');
+  const captchaRef = useRef<HTMLDivElement>(null);
+  const turnstileKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
   const [msg, setMsg] = useState<Msg>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const [info, setInfo] = useState(() => getSyncStatus());
@@ -53,14 +57,29 @@ export function AuthModal() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open, session]);
 
+  useEffect(() => {
+    if (!open || session || !turnstileKey) return;
+    const w = window as unknown as { turnstile?: { render: (el: HTMLElement, opts: object) => void } };
+    const render = () => { if (captchaRef.current && w.turnstile) w.turnstile.render(captchaRef.current, { sitekey: turnstileKey, callback: setCaptchaToken }); };
+    if (w.turnstile) { render(); return; }
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.onload = render;
+    document.head.appendChild(script);
+  }, [open, session, turnstileKey]);
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!supabase || busy) return;
     setBusy(true);
     setMsg(null);
+    localStorage.setItem('azkari_remember', remember ? '1' : '0');
+    if (remember) localStorage.setItem('azkari_remember_email', email.trim());
+    else localStorage.removeItem('azkari_remember_email');
     try {
       if (mode === 'login') {
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password, options: captchaToken ? { captchaToken } : undefined });
         if (error) throw error;
         setPassword('');
         setOpen(false);
@@ -68,7 +87,7 @@ export function AuthModal() {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: window.location.origin, ...(captchaToken ? { captchaToken } : {}) },
         });
         if (error) throw error;
         if (data.user && data.user.identities && data.user.identities.length === 0) {
@@ -85,6 +104,21 @@ export function AuthModal() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function forgotPassword() {
+    if (!supabase || busy) return;
+    if (!email.trim()) { setMsg({ type: 'err', text: 'اكتب بريدك الإلكتروني أولاً.' }); return; }
+    setBusy(true);
+    setMsg(null);
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: window.location.origin,
+      ...(captchaToken ? { captchaToken } : {}),
+    });
+    setBusy(false);
+    setMsg(error
+      ? { type: 'err', text: arabicError(error.message) }
+      : { type: 'ok', text: 'أرسلنا رابط استعادة كلمة المرور إلى بريدك.' });
   }
 
   async function magicLink() {
@@ -169,6 +203,10 @@ export function AuthModal() {
         ) : (
           <>
             <h2>{mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب'}</h2>
+            <div className="auth-tabs">
+              <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setMsg(null); }}>تسجيل الدخول</button>
+              <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setMsg(null); }}>إنشاء حساب</button>
+            </div>
             <button type="button" className="auth-google" onClick={google} disabled={busy}>
               <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
                 <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" />
@@ -179,18 +217,24 @@ export function AuthModal() {
               المتابعة بحساب Google
             </button>
             <p className="auth-or">أو بالبريد الإلكتروني</p>
-            <div className="auth-tabs">
-              <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setMsg(null); }}>لدي حساب</button>
-              <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setMsg(null); }}>حساب جديد</button>
-            </div>
             <form onSubmit={submit}>
               <label htmlFor="auth-email">البريد الإلكتروني</label>
-              <input id="auth-email" ref={emailRef} type="email" dir="ltr" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input id="auth-email" ref={emailRef} type="email" dir="ltr" autoComplete="email" placeholder="name@domain.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
               <label htmlFor="auth-password">كلمة المرور</label>
               <input id="auth-password" type="password" dir="ltr" minLength={6} required value={password}
                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'} onChange={(e) => setPassword(e.target.value)} />
+              <div className="auth-row">
+                <label className="auth-remember">
+                  <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+                  تذكر بياناتي
+                </label>
+                {mode === 'login' && (
+                  <button type="button" className="auth-forgot" onClick={forgotPassword} disabled={busy}>نسيت كلمة المرور؟</button>
+                )}
+              </div>
+              {turnstileKey && <div ref={captchaRef} className="auth-captcha" />}
               <button type="submit" className="auth-primary" disabled={busy}>
-                {busy ? 'جارٍ التنفيذ…' : mode === 'login' ? 'متابعة' : 'إنشاء الحساب'}
+                {busy ? 'جارٍ التنفيذ…' : mode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب'}
               </button>
             </form>
             <button type="button" className="auth-link" onClick={magicLink} disabled={busy}>أرسل لي رابط دخول إلى بريدي</button>
