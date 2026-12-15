@@ -11,7 +11,7 @@
   color-scheme: dark;
 }
 body{transition:background .3s,color .3s}
-.theme-toggle{position:absolute;top:12px;left:118px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.14);color:#f4eedc;border:2px solid #C9A227;font-weight:700;cursor:pointer}
+.theme-toggle{position:absolute;top:12px;left:118px;width:44px;height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid #C9A227;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--surface);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;line-height:1.7;-webkit-tap-highlight-color:transparent}

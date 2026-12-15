@@ -364,7 +364,7 @@ export default function App() {
   return (
     <div className="app" dir="rtl">
       <header className="header"><AccountButton />
-        <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع المظلم'}>{theme === 'dark' ? '☀️ فاتح' : '🌙 مظلم'}</button>
+        <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع المظلم'} title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع المظلم'}>{theme === 'dark' ? '🌞' : '🌙'}</button>
         <div className="brand"><img src="/img/logo.webp" alt="" width="56" height="56" /><h1>أذكاري</h1></div>
         <p>الدوادمي — الصلاة القادمة: {nextPrayer.name} {nextPrayer.time}</p>
         <p>المتبقي على {nextPrayer.name}: <span className="countdown" dir="ltr">{countdown}</span></p>
