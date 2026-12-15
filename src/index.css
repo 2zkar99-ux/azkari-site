@@ -176,3 +176,10 @@ tajweed.ghunnah { color: #ff7e1e; }
 /* legal-links */
 .legal-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;padding:18px 14px 110px;font-size:.85rem}
 .legal-links a{color:var(--muted);text-decoration:underline}
+
+/* auth-login-ui: remember/forgot row + optional captcha, same design tokens */
+.auth-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.auth-card .auth-remember{display:flex;align-items:center;gap:6px;margin:0;font-weight:700;font-size:.9rem;cursor:pointer}
+.auth-card .auth-remember input{width:auto;margin:0;accent-color:var(--emerald)}
+.auth-forgot{border:0;background:transparent;color:var(--emerald);font-weight:700;font-size:.9rem;cursor:pointer;padding:0}
+.auth-captcha{margin-top:12px;display:flex;justify-content:center}
