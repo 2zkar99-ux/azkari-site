@@ -57,12 +57,12 @@ const SURAH_NAMES: Record<number, string> = {
 
 // وقت الدوادمي دائماً بتوقيت Asia/Riyadh، لا بتوقيت جهاز الزائر
 function riyadhParts(offsetDays = 0) {
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
   const v: Record<string, string> = {};
   parts.forEach((x) => { v[x.type] = x.value; });
   const d = new Date(Date.UTC(Number(v.year), Number(v.month) - 1, Number(v.day) + offsetDays));
   const ds = String(d.getUTCDate()).padStart(2, '0') + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + d.getUTCFullYear();
-  return { ds, min: Number(v.hour) * 60 + Number(v.minute) };
+  return { ds, min: Number(v.hour) * 60 + Number(v.minute), sec: Number(v.hour) * 3600 + Number(v.minute) * 60 + Number(v.second) };
 }
 const aladhanUrl = (ds: string) => 'https://api.aladhan.com/v1/timings/' + ds + '?latitude=24.51&longitude=44.39&method=4';
 
@@ -140,24 +140,27 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [alarmEnabled, setAlarmEnabled] = useState(() => loadState().alarmEnabled ?? false);
   const [nowMin, setNowMin] = useState(() => riyadhParts().min);
+  const [nowSec, setNowSec] = useState(() => riyadhParts().sec);
+  const [todayDs, setTodayDs] = useState(() => riyadhParts().ds);
+  const [adhkarReminders, setAdhkarReminders] = useState(() => loadState().adhkarReminders ?? false);
 
   // SW register داخل useEffect
   useEffect(() => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
-    const t = setInterval(() => setNowMin(riyadhParts().min), 30000);
+    const t = setInterval(() => { const p = riyadhParts(); setNowMin(p.min); setNowSec(p.sec); setTodayDs((d) => (d === p.ds ? d : p.ds)); }, 1000);
     return () => clearInterval(t);
   }, []);
 
   // حفظ الحالة
-  useEffect(() => { saveState({ counts, tasbeeh, alarmEnabled }); }, [counts, tasbeeh, alarmEnabled]);
+  useEffect(() => { saveState({ counts, tasbeeh, alarmEnabled, adhkarReminders }); }, [counts, tasbeeh, alarmEnabled, adhkarReminders]);
 
   // مواقيت الدوادمي — من Aladhan (أم القرى) مع قيم احتياطية عند انقطاع الاتصال
   const [live, setLive] = useState<Record<string, string> | null>(null);
   const [tomorrowFajr, setTomorrowFajr] = useState('');
   useEffect(() => {
-    fetch(aladhanUrl(riyadhParts().ds))
+    fetch(aladhanUrl(todayDs))
       .then((r) => r.json())
       .then((j) => {
         const t = j?.data?.timings;
@@ -169,7 +172,7 @@ export default function App() {
       .then((r) => r.json())
       .then((j) => { const f = j?.data?.timings?.Fajr; if (f) setTomorrowFajr(String(f).slice(0, 5)); })
       .catch(() => {});
-  }, []);
+  }, [todayDs]);
 
   const prayerTimes = useMemo(() => {
     const fallback = [
@@ -188,6 +191,44 @@ export default function App() {
     if (upcoming) return upcoming;
     return tomorrowFajr ? { name: 'الفجر', time: tomorrowFajr, min: prayerTimes[0].min } : prayerTimes[0];
   }, [prayerTimes, nowMin, tomorrowFajr]);
+
+  // العد التنازلي للصلاة القادمة — بعد العشاء يُحسب لفجر الغد
+  const countdown = useMemo(() => {
+    const upcoming = prayerTimes.find((p) => p.min > nowMin);
+    const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+    const targetMin = upcoming ? upcoming.min : (tomorrowFajr ? toMin(tomorrowFajr) : prayerTimes[0].min) + 1440;
+    const left = Math.max(0, targetMin * 60 - nowSec);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${pad(Math.floor(left / 3600))}:${pad(Math.floor((left % 3600) / 60))}:${pad(left % 60)}`;
+  }, [prayerTimes, nowMin, nowSec, tomorrowFajr]);
+
+  // تذكيرات الأذكار: صباحاً بعد الفجر بـ30 دقيقة، ومساءً بعد العصر بـ30 دقيقة (من مواقيت اليوم المجلوبة)
+  async function toggleAdhkarReminders(on: boolean) {
+    if (!on) { setAdhkarReminders(false); setBanner('تم إيقاف تذكيرات الأذكار.'); return; }
+    if (!('Notification' in window)) { setBanner('المتصفح لا يدعم الإشعارات.'); return; }
+    const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission().catch(() => 'denied');
+    if (perm !== 'granted') { setBanner('لم تُمنح صلاحية الإشعارات — فعّلها من إعدادات المتصفح لتفعيل التذكيرات.'); return; }
+    setAdhkarReminders(true);
+    setBanner('تم تفعيل تذكيرات الأذكار — تعمل والموقع مفتوح في المتصفح.');
+  }
+
+  useEffect(() => {
+    if (!adhkarReminders || !('Notification' in window) || Notification.permission !== 'granted') return;
+    const fajr = prayerTimes.find((p) => p.name === 'الفجر');
+    const asr = prayerTimes.find((p) => p.name === 'العصر');
+    const plan = [
+      { kind: 'morning' as const, atMin: (fajr?.min ?? 0) + 30, title: 'أذكار الصباح 🌞', body: 'ابدأ يومك بأذكار الصباح من موقع أذكاري.' },
+      { kind: 'evening' as const, atMin: (asr?.min ?? 0) + 30, title: 'أذكار المساء 🌙', body: 'حان وقت أذكار المساء — اقرأها من موقع أذكاري.' },
+    ];
+    const now = riyadhParts().sec;
+    const timers = plan
+      .filter((r) => r.atMin * 60 > now)
+      .map((r) => setTimeout(() => {
+        const n = new Notification(r.title, { body: r.body, icon: '/icon-192.png' });
+        n.onclick = () => { window.focus(); setTab('adhkar'); setDhikrType(r.kind); n.close(); };
+      }, (r.atMin * 60 - now) * 1000));
+    return () => timers.forEach(clearTimeout);
+  }, [adhkarReminders, prayerTimes, todayDs]);
 
   function loadAyahs(surahNumber: number) {
     setSelectedSurahId(surahNumber);
@@ -282,6 +323,7 @@ export default function App() {
       <header className="header"><AccountButton />
         <div className="brand"><img src="/img/logo.webp" alt="" width="56" height="56" /><h1>أذكاري</h1></div>
         <p>الدوادمي — الصلاة القادمة: {nextPrayer.name} {nextPrayer.time}</p>
+        <p>المتبقي على {nextPrayer.name}: <span className="countdown" dir="ltr">{countdown}</span></p>
         {banner && <div className="banner">{banner}</div>}
       </header>
 
@@ -297,6 +339,13 @@ export default function App() {
       {tab === 'adhkar' && (
         <main>
           <PageHero icon={dhikrType === 'morning' ? 'sabah' : dhikrType === 'sleep' ? 'sleep' : dhikrType === 'prayer' ? 'prayer' : 'masaa'} title={{ morning: 'أذكار الصباح', evening: 'أذكار المساء', sleep: 'أذكار النوم', prayer: 'أذكار الصلاة' }[dhikrType]} sub="حصن المسلم اليومي" />
+          <div className="alarm-box" style={{ margin: '0 0 12px' }}>
+            <label>
+              <input type="checkbox" checked={adhkarReminders} onChange={(e) => toggleAdhkarReminders(e.target.checked)} />
+              تفعيل تذكيرات الأذكار
+            </label>
+            <p className="source">تذكير بأذكار الصباح بعد الفجر بـ30 دقيقة، وبأذكار المساء بعد العصر بـ30 دقيقة. تعمل التذكيرات والموقع مفتوح في المتصفح فقط.</p>
+          </div>
           <div className="seg" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <button className={dhikrType === 'morning' ? 'active' : ''} onClick={() => setDhikrType('morning')}>🌞 أذكار الصباح</button>
             <button className={dhikrType === 'evening' ? 'active' : ''} onClick={() => setDhikrType('evening')}>🌙 أذكار المساء</button>
