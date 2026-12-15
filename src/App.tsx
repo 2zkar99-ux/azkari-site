@@ -1,7 +1,7 @@
 import AccountButton from "./auth/AccountButton";
 import Tasbeeh from './Tasbeeh'
 import PrayerTimes from './PrayerTimes'
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createQuran } from '@calgiellc/quran';
 import { MushafPages } from './MushafPages';
 import { AyahsView } from './AyahsView';
@@ -9,6 +9,21 @@ import QuranAudio from './QuranAudio';
 import { MORNING_ADHKAR, PRAYER_ADHKAR, EVENING_ADHKAR, SLEEP_ADHKAR, DUAS, HADITHS } from './data';
 
 // ================= Quran — مصدر واحد =================
+
+// أزرار سبّح/إعادة على هيئة خرزة سبحة: نفس تدرّج ولمعة خرزات Tasbeeh.tsx
+const beadBtn = (bright: boolean): CSSProperties => ({
+  width: 64, height: 64, borderRadius: '50%', padding: 0,
+  display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1,
+  background: bright
+    ? 'radial-gradient(ellipse 42% 26% at 32% 22%, rgba(255,255,255,.75), rgba(255,255,255,0) 70%), radial-gradient(circle at 35% 30%, #3E9A7A, #12805C 45%, #0B5A3A 75%, #07231A)'
+    : 'radial-gradient(ellipse 42% 26% at 32% 22%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%), radial-gradient(circle at 35% 30%, #3E7A63, #14532D 55%, #07231A)',
+  color: 'white', border: '2px solid #C9A227',
+  outline: '3px dotted #C9A227', outlineOffset: 3,
+  fontSize: 15, fontWeight: 'bold', cursor: 'pointer',
+  textShadow: '0 1px 3px rgba(0,0,0,.55)',
+  boxShadow: 'inset 0 -8px 14px rgba(0,0,0,.45), inset 0 6px 10px rgba(255,255,255,.18), 0 6px 14px rgba(0,0,0,.4)',
+});
+
 const quran = createQuran();
 
 // نص سورة قصيرة من الحزمة نفسها (لأذكار الإخلاص والمعوذتين)
@@ -354,7 +369,7 @@ export default function App() {
           </div>
           <div className="progress">
             <span>أنجزت {finished} من {adhkar.length}</span>
-            <button style={{width:68,height:68,borderRadius:'50%',background:'#14532D',color:'white',border:'3px dotted #C9A227',fontSize:16,fontWeight:'bold',boxShadow:'0 4px 10px rgba(0,0,0,0.3)'}} onClick={() => setCounts((c) => { const n = { ...c }; adhkar.forEach((d) => delete n[d.id]); return n; })}>إعادة الكل</button>
+            <button style={{ ...beadBtn(false), width: 68, height: 68, fontSize: 16 }} onClick={() => setCounts((c) => { const n = { ...c }; adhkar.forEach((d) => delete n[d.id]); return n; })}>إعادة الكل</button>
           </div>
           {adhkar.map((d) => {
             const done = counts[d.id] ?? 0;
@@ -368,13 +383,13 @@ export default function App() {
                   <span style={{ fontSize: 14, opacity: 0.9 }}>المتبقي: {left} / {d.count}</span>
                   <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
                     <button
-                      style={{ width: 64, height: 64, borderRadius: "50%", padding: 0, display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, background: "#14532D", color: "white", border: "3px dotted #C9A227", fontSize: 15, fontWeight: "bold", boxShadow: "0 4px 10px rgba(0,0,0,0.3)", cursor: "pointer" }}
+                      style={beadBtn(true)}
                       onClick={() => setCounts((c) => ({ ...c, [d.id]: Math.min(d.count, (c[d.id] ?? 0) + 1) }))}
                     >
                       سبّح
                     </button>
                                         <button
-                      style={{ width: 64, height: 64, borderRadius: "50%", padding: 0, display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, background: "#14532D", color: "white", border: "3px dotted #C9A227", fontSize: 15, fontWeight: "bold", boxShadow: "0 4px 10px rgba(0,0,0,0.3)", cursor: "pointer" }}
+                      style={beadBtn(false)}
                       onClick={() => setCounts((c) => ({ ...c, [d.id]: 0 }))}
                     >
                       إعادة
