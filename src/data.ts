@@ -101,6 +101,27 @@ export const SLEEP_ADHKAR: Dhikr[] = pick('s', [
   { title: 'الله أكبر', text: 'اللَّهُ أَكْبَرُ', count: 34 },
 ]);
 
+// صوت حقيقي لكل ذكر: تسجيلات حصن المسلم من hisnmuslim.com (قراءة حمد الدريهم)،
+// والسور القصيرة بتلاوة مشاري العفاسي من cdn.islamic.network. الرقم = رقم الذكر في حصن المسلم.
+const hisn = (n: number) => `https://www.hisnmuslim.com/audio/ar/${n}.mp3`;
+const surahAudio = (n: number) => `https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${n}.mp3`;
+export const DHIKR_AUDIO: Record<string, string> = {
+  // الصباح
+  m1: hisn(1), m2: hisn(75), m3: surahAudio(112), m4: surahAudio(113), m5: surahAudio(114),
+  m6: hisn(77), m7: hisn(78), m8: hisn(79), m9: hisn(82), m10: hisn(86), m11: hisn(87),
+  m12: hisn(95), m13: hisn(83), m14: hisn(84), m15: hisn(91), m16: hisn(92), m17: hisn(96),
+  // المساء
+  e1: hisn(75), e2: surahAudio(112), e3: surahAudio(113), e4: surahAudio(114),
+  e5: hisn(77), e6: hisn(78), e7: hisn(79), e8: hisn(82), e9: hisn(86), e10: hisn(87),
+  e11: hisn(216), e12: hisn(83), e13: hisn(84), e14: hisn(91), e15: hisn(92), e16: hisn(96),
+  // بعد الصلاة (p4 الحمد لله بلا تسجيل منفرد مؤكد)
+  p1: hisn(66), p2: hisn(67), p3: hisn(240), p5: hisn(241), p6: hisn(92), p7: hisn(100),
+  p8: surahAudio(112), p9: surahAudio(113), p10: surahAudio(114),
+  // النوم (s8 الحمد لله بلا تسجيل منفرد مؤكد)
+  s1: hisn(100), s2: surahAudio(112), s3: surahAudio(113), s4: surahAudio(114),
+  s5: hisn(105), s6: hisn(104), s7: hisn(240), s9: hisn(241),
+};
+
 export type Hadith = { id: string; text: string; narrator: string; src: string };
 
 export const HADITHS: Hadith[] = [

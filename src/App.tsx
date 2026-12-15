@@ -6,13 +6,13 @@ import { createQuran } from '@calgiellc/quran';
 import { MushafPages } from './MushafPages';
 import { AyahsView } from './AyahsView';
 import QuranAudio from './QuranAudio';
-import { MORNING_ADHKAR, PRAYER_ADHKAR, EVENING_ADHKAR, SLEEP_ADHKAR, DUAS, HADITHS } from './data';
+import { MORNING_ADHKAR, PRAYER_ADHKAR, EVENING_ADHKAR, SLEEP_ADHKAR, DUAS, HADITHS, DHIKR_AUDIO } from './data';
 
 // ================= Quran — مصدر واحد =================
 
 // أزرار سبّح/إعادة على هيئة خرزة سبحة: نفس تدرّج ولمعة خرزات Tasbeeh.tsx
-const beadBtn = (bright: boolean): CSSProperties => ({
-  width: 64, height: 64, borderRadius: '50%', padding: 0,
+const beadBtn = (bright: boolean, size = 56): CSSProperties => ({
+  width: size, height: size, borderRadius: '50%', padding: 0,
   display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1,
   background: bright
     ? 'radial-gradient(ellipse 42% 26% at 32% 22%, rgba(255,255,255,.75), rgba(255,255,255,0) 70%), radial-gradient(circle at 35% 30%, #3E9A7A, #12805C 45%, #0B5A3A 75%, #07231A)'
@@ -152,6 +152,25 @@ export default function App() {
   const [tasbeehTarget, setTasbeehTarget] = useState(33);
     const [selectedSurahId, setSelectedSurahId] = useState<number | null>(null);
   const [banner, setBanner] = useState('');
+  const [playingId, setPlayingId] = useState('');
+  const [loadingId, setLoadingId] = useState('');
+  const dhikrAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  // تشغيل صوت الذكر — مشغّل واحد: تشغيل ذكر يوقف غيره، والضغط ثانية يوقف
+  function toggleDhikrAudio(id: string) {
+    const url = DHIKR_AUDIO[id];
+    if (!url) return;
+    const cur = dhikrAudioRef.current;
+    if (playingId === id && cur) { cur.pause(); setPlayingId(''); return; }
+    cur?.pause();
+    const audio = new Audio(url);
+    dhikrAudioRef.current = audio;
+    setLoadingId(id);
+    audio.onplaying = () => { setLoadingId(''); setPlayingId(id); };
+    audio.onended = () => setPlayingId('');
+    audio.onerror = () => { setLoadingId(''); setPlayingId(''); setBanner('تعذر تشغيل الصوت — تأكد من الاتصال وحاول ثانية.'); };
+    audio.play().catch(() => { setLoadingId(''); setBanner('تعذر تشغيل الصوت — تأكد من الاتصال وحاول ثانية.'); });
+  }
   const [search, setSearch] = useState('');
   const [alarmEnabled, setAlarmEnabled] = useState(() => loadState().alarmEnabled ?? false);
   const [nowMin, setNowMin] = useState(() => riyadhParts().min);
@@ -381,7 +400,7 @@ export default function App() {
                 {d.src && <small className="src">{d.src}</small>}
                 <div className="dhikr-row" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, marginTop: 14 }}>
                   <span style={{ fontSize: 14, opacity: 0.9 }}>المتبقي: {left} / {d.count}</span>
-                  <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+                  <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                     <button
                       style={beadBtn(true)}
                       onClick={() => setCounts((c) => ({ ...c, [d.id]: Math.min(d.count, (c[d.id] ?? 0) + 1) }))}
@@ -394,6 +413,15 @@ export default function App() {
                     >
                       إعادة
                     </button>
+                    {DHIKR_AUDIO[d.id] && (
+                      <button
+                        style={{ ...beadBtn(true), fontSize: 20 }}
+                        aria-label={playingId === d.id ? 'إيقاف الصوت' : 'استمع للذكر'}
+                        onClick={() => toggleDhikrAudio(d.id)}
+                      >
+                        {loadingId === d.id ? '…' : playingId === d.id ? '⏸' : '▶'}
+                      </button>
+                    )}
                     <button
                       style={{ padding: "10px 20px", borderRadius: "999px", background: "#14532D", color: "white", border: "2px solid #C9A227", fontSize: 15, fontWeight: "bold", cursor: "pointer" }}
                       onClick={() => shareItem(d.title, `${d.title}\n${d.surah ? surahText(d.surah) : d.text}${d.count > 1 ? `\nيُقال ${d.count} مرات` : ''}${d.src ? `\n— ${d.src}` : ''}`)}
@@ -408,6 +436,7 @@ export default function App() {
         </main>
       )}
 
+      {tab === 'adhkar' && <p className="source" style={{ textAlign: 'center' }}>🔊 صوت الأذكار: تسجيلات حصن المسلم من hisnmuslim.com، والسور بتلاوة مشاري العفاسي.</p>}
       {tab === 'tasbeeh' && (
 <Tasbeeh/>
 )}
