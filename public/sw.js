@@ -1,6 +1,8 @@
-const V = 'azkari-v9';
+const V = 'azkari-v10';
 const HOSTS = ['cdn.jsdelivr.net', 'api.alquran.cloud'];
-self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('install', (e) => e.waitUntil(
+  caches.open(V).then((c) => c.addAll(['/', '/manifest.json', '/icon-192.png', '/icon-512.png'])).then(() => self.skipWaiting())
+));
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())
 ));

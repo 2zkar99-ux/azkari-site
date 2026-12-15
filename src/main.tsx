@@ -1,4 +1,5 @@
 import SocialLinks from "./SocialLinks";
+import InstallPrompt from "./InstallPrompt";
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
@@ -17,4 +18,8 @@ if (localStorage.getItem("azkari_day") !== _today) {
   localStorage.setItem("azkari_day", _today);
 }
 
-createRoot(document.getElementById('root')!).render(<React.StrictMode><><App/><SocialLinks/></></React.StrictMode>);
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
+}
+
+createRoot(document.getElementById('root')!).render(<React.StrictMode><><App/><SocialLinks/><InstallPrompt/></></React.StrictMode>);
