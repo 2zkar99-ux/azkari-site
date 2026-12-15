@@ -1,5 +1,5 @@
 {
-  "background_color": "#0b3d2e",
+  "background_color": "#02120f",
   "dir": "rtl",
   "display": "standalone",
   "name": "أذكاري",
@@ -7,11 +7,17 @@
   "scope": "/",
   "short_name": "أذكاري",
   "start_url": "/",
-  "theme_color": "#0b3d2e",
+  "theme_color": "#02120f",
   "id": "com.azkari.dawadmi.twa",
   "description": "أذكار الصباح والمساء ومواقيت الصلاة للدوادمي",
   "lang": "ar",
   "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "/icon-192.png",
       "sizes": "192x192",
