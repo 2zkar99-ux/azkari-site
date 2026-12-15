@@ -17,6 +17,7 @@ function arabicError(message: string): string {
   if (m.includes('rate limit') || m.includes('too many')) return 'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة.';
   if (m.includes('invalid email') || m.includes('unable to validate email')) return 'صيغة البريد الإلكتروني غير صحيحة.';
   if (m.includes('provider is not enabled') || m.includes('unsupported provider')) return 'الدخول بحساب Google غير مفعّل بعد في إعدادات Supabase.';
+  if (m.includes('captcha')) return 'فشل التحقق من الكابتشا. حدّث الصفحة وحاول مرة أخرى.';
   if (m.includes('failed to fetch') || m.includes('network')) return 'تعذّر الاتصال بالخادم، تأكد من الإنترنت.';
   return 'تعذّر إتمام العملية، حاول مرة أخرى.';
 }
@@ -40,6 +41,18 @@ export function AuthModal() {
     const onOpen = () => { setMsg(null); setInfo(getSyncStatus()); setOpen(true); };
     window.addEventListener(OPEN_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_EVENT, onOpen);
+  }, []);
+
+  // عند فشل الدخول بـGoogle يرجع Supabase إلى الموقع مع خطأ في الرابط
+  // (#error=...&error_description=...)؛ نعرضه بدل الرجوع الصامت لصفحة الدخول
+  useEffect(() => {
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const query = new URLSearchParams(window.location.search);
+    const err = hash.get('error_description') || query.get('error_description') || hash.get('error') || query.get('error');
+    if (!err) return;
+    setMsg({ type: 'err', text: `${arabicError(err)} (${err.replace(/\+/g, ' ')})` });
+    setOpen(true);
+    window.history.replaceState(null, '', window.location.pathname);
   }, []);
 
   useEffect(() => {
