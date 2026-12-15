@@ -258,6 +258,15 @@ export default function App() {
     navigator.clipboard?.writeText(t).then(() => setBanner('تم النسخ')).catch(() => setBanner('تعذر النسخ'));
   }
 
+  async function shareItem(title: string, body: string) {
+    const text = `${body}\n\nمن موقع أذكاري: https://azkari-site-murex.vercel.app/`;
+    if (navigator.share) {
+      try { await navigator.share({ title, text }); } catch { /* ألغى المستخدم المشاركة */ }
+    } else {
+      navigator.clipboard?.writeText(text).then(() => setBanner('تم نسخ النص للمشاركة')).catch(() => setBanner('تعذر النسخ'));
+    }
+  }
+
   const adhkar = { morning: MORNING_ADHKAR, evening: EVENING_ADHKAR, sleep: SLEEP_ADHKAR, prayer: PRAYER_ADHKAR }[dhikrType];
   const finished = adhkar.filter((d) => (counts[d.id] ?? 0) >= d.count).length;
 
@@ -321,6 +330,12 @@ export default function App() {
                     >
                       إعادة
                     </button>
+                    <button
+                      style={{ padding: "10px 20px", borderRadius: "999px", background: "#14532D", color: "white", border: "2px solid #C9A227", fontSize: 15, fontWeight: "bold", cursor: "pointer" }}
+                      onClick={() => shareItem(d.title, `${d.title}\n${d.surah ? surahText(d.surah) : d.text}${d.count > 1 ? `\nيُقال ${d.count} مرات` : ''}${d.src ? `\n— ${d.src}` : ''}`)}
+                    >
+                      📤 مشاركة
+                    </button>
                   </div>
                 </div>
               </div>
@@ -374,7 +389,7 @@ export default function App() {
               <h3>{d.title}</h3>
               <p>{d.text}</p>
               {d.src && <small className="src">{d.src}</small>}
-              <div className="dhikr-row"><button onClick={() => copyText(d.text)}>نسخ</button></div>
+              <div className="dhikr-row"><button onClick={() => copyText(d.text)}>نسخ</button><button onClick={() => shareItem(d.title, `${d.title}\n${d.text}${d.src ? `\n— ${d.src}` : ''}`)}>📤 مشاركة</button></div>
             </div>
           ))}
         </main>
@@ -388,7 +403,7 @@ export default function App() {
               {today && <h3>حديث اليوم</h3>}
               <p>{h.text}</p>
               <small className="src">{h.narrator} — {h.src}</small>
-              <div className="dhikr-row"><button onClick={() => copyText(`${h.text}\n— ${h.narrator}، ${h.src}`)}>نسخ</button></div>
+              <div className="dhikr-row"><button onClick={() => copyText(`${h.text}\n— ${h.narrator}، ${h.src}`)}>نسخ</button><button onClick={() => shareItem('حديث', `${h.text}\n— ${h.narrator}، ${h.src}`)}>📤 مشاركة</button></div>
             </div>
           ))}
         </main>
