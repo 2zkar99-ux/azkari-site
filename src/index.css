@@ -1,15 +1,17 @@
 :root{
   --surface:#fbf7ec; --card:#ffffff; --ink:#17382e; --muted:#68796f; --line:#e7ddc4;
-  --emerald:#0d6b54; --emerald-deep:#0b3d2e; --gold:#c69a2d; --soft:#e8f2eb; --soft-gold:#fff4c9;
+  --emerald:#0d6b54; --emerald-deep:#0b3d2e; --gold:#9a7414; --tasbeeh-bg:radial-gradient(circle at 50% 32%, #fffdf5, #f3e9cf 72%); --soft:#e8f2eb; --soft-gold:#fff4c9;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --surface:#0e1a16; --card:#182a24; --ink:#f4eedc; --muted:#a9bdaa; --line:#2d443a;
-    --emerald:#33b98b; --emerald-deep:#0b3d2e; --gold:#e9c45a; --soft:#203a30; --soft-gold:#3a3319;
-    color-scheme: dark;
-  }
+/* الوضع المظلم يُفعَّل بزر الترويسة (data-theme) ويُحفظ اختيار المستخدم */
+:root[data-theme="dark"]{
+  --surface:#0e1a16; --card:#182a24; --ink:#f4eedc; --muted:#a9bdaa; --line:#2d443a;
+  --emerald:#33b98b; --emerald-deep:#0b3d2e; --gold:#e9c45a; --soft:#203a30; --soft-gold:#3a3319;
+  --tasbeeh-bg:radial-gradient(circle at 50% 32%, #0B3D2E, #071F18 72%);
+  color-scheme: dark;
 }
+body{transition:background .3s,color .3s}
+.theme-toggle{position:absolute;top:12px;left:118px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.14);color:#f4eedc;border:2px solid #C9A227;font-weight:700;cursor:pointer}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--surface);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;line-height:1.7;-webkit-tap-highlight-color:transparent}
@@ -19,7 +21,7 @@ button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 .app{max-width:720px;margin:0 auto;padding:0 14px calc(24px + env(safe-area-inset-bottom))}
-.header{margin:0 -14px 14px;padding:calc(18px + env(safe-area-inset-top)) 20px 20px;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.08) 38%,rgba(255,255,255,0) 58%,rgba(0,0,0,.22)),linear-gradient(135deg,#1d8563,#0b3d2e 55%,#05231a);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -18px 28px rgba(0,0,0,.28),0 10px 24px rgba(5,35,26,.35);color:#f4eedc;border-radius:0 0 28px 28px;border-bottom:3px solid var(--gold)}
+.header{position:relative;margin:0 -14px 14px;padding:calc(18px + env(safe-area-inset-top)) 20px 20px;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.08) 38%,rgba(255,255,255,0) 58%,rgba(0,0,0,.22)),linear-gradient(135deg,#1d8563,#0b3d2e 55%,#05231a);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -18px 28px rgba(0,0,0,.28),0 10px 24px rgba(5,35,26,.35);color:#f4eedc;border-radius:0 0 28px 28px;border-bottom:3px solid var(--gold)}
 .header h1{margin:0;font-family:'Amiri',serif;font-size:2.4rem;line-height:1.2;color:#f2d67a}
 .header p{margin:4px 0 0;font-weight:600;opacity:.92}
 .banner{margin-top:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.12);font-size:.9rem}
@@ -103,7 +105,7 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.85rem}
 .hero p{margin:0;color:var(--muted);font-weight:600}
 /* شعار أذكاري شفاف في كل الصفحات */
 body::after{content:"";position:fixed;top:50%;left:50%;width:min(78vw,440px);height:min(78vw,440px);transform:translate(-50%,-50%);background:url(/img/watermark.png) center/contain no-repeat;opacity:.22;pointer-events:none;z-index:3}
-@media (prefers-color-scheme: dark){body::after{opacity:.14}}
+:root[data-theme="dark"] body::after{opacity:.14}
 
 /* tajweed-addon */
 .seg.two{grid-template-columns:1fr 1fr;margin:0 0 10px}

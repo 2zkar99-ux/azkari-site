@@ -144,6 +144,15 @@ function SurahPage({ id, onBack }: { id: number; onBack: () => void }) {
 
 // ================= App =================
 export default function App() {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('azkari_user_theme', next); } catch { /* التخزين غير متاح */ }
+    document.getElementById('theme-color')?.setAttribute('content', next === 'dark' ? '#02120f' : '#fbf7ec');
+  }
+
   const [tab, setTab] = useState<'adhkar' | 'duas' | 'hadith' | 'tasbeeh' | 'quran' | 'prayer'>(() => { const q = new URLSearchParams(location.search).get('tab'); return q === 'duas' || q === 'hadith' || q === 'tasbeeh' || q === 'quran' || q === 'prayer' ? q : 'adhkar'; });
   const [duaSearch, setDuaSearch] = useState('');
   const [dhikrType, setDhikrType] = useState<'morning' | 'evening' | 'sleep' | 'prayer'>(() => { const q = new URLSearchParams(location.search).get('dhikr'); return q === 'evening' || q === 'sleep' || q === 'prayer' ? q : 'morning'; });
@@ -355,6 +364,7 @@ export default function App() {
   return (
     <div className="app" dir="rtl">
       <header className="header"><AccountButton />
+        <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع المظلم'}>{theme === 'dark' ? '☀️ فاتح' : '🌙 مظلم'}</button>
         <div className="brand"><img src="/img/logo.webp" alt="" width="56" height="56" /><h1>أذكاري</h1></div>
         <p>الدوادمي — الصلاة القادمة: {nextPrayer.name} {nextPrayer.time}</p>
         <p>المتبقي على {nextPrayer.name}: <span className="countdown" dir="ltr">{countdown}</span></p>
@@ -476,7 +486,7 @@ export default function App() {
       {tab === 'duas' && (
         <main>
           <PageHero icon="duaa" title="الأدعية" sub="من القرآن والسنة" />
-          <div style={{padding:"0 16px 12px"}}><input value={duaSearch} onChange={(e)=>setDuaSearch(e.target.value)} placeholder="🔍 ابحث في الأدعية..." style={{width:"100%",padding:"12px",borderRadius:"14px",border:"1px solid #C9A227",fontSize:"16px",textAlign:"right",background:"white"}} /></div>
+          <div style={{padding:"0 16px 12px"}}><input value={duaSearch} onChange={(e)=>setDuaSearch(e.target.value)} placeholder="🔍 ابحث في الأدعية..." style={{width:"100%",padding:"12px",borderRadius:"14px",border:"1px solid #C9A227",fontSize:"16px",textAlign:"right",background:"var(--card)",color:"var(--ink)"}} /></div>
           {DUAS.filter((d)=>(d.title+d.text).includes(duaSearch)).map((d) => (
             <div key={d.id} className="dhikr-card">
               <h3>{d.title}</h3>

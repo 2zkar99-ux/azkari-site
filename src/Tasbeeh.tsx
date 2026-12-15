@@ -12,14 +12,14 @@ export default function Tasbeeh() {
   const done = n >= g;
 
   return (
-    <div style={{ padding: "8px 16px 110px", direction: "rtl", textAlign: "center", background: "radial-gradient(circle at 50% 32%, #0B3D2E, #071F18 72%)", borderRadius: 24, color: "#fff" }}>
+    <div style={{ padding: "8px 16px 110px", direction: "rtl", textAlign: "center", background: "var(--tasbeeh-bg)", borderRadius: 24, color: "var(--ink)" }}>
       <style>{`
         @keyframes tasbeeh-pop { 0% { transform: scale(1.14); } 100% { transform: scale(1); } }
         .tasbeeh-count-num { animation: tasbeeh-pop .18s ease-out; }
         .tasbeeh-loop:active { transform: scale(.985); }
         .tasbeeh-loop { transition: transform .12s ease-out; -webkit-tap-highlight-color: transparent; }
       `}</style>
-      <h2 style={{ color: "#2EC4A6", margin: "6px 0 2px" }}>السبحة الإلكترونية</h2>
+      <h2 style={{ color: "var(--emerald)", margin: "6px 0 2px" }}>السبحة الإلكترونية</h2>
 
       <button
         type="button"
@@ -57,7 +57,7 @@ export default function Tasbeeh() {
 
           {/* خيط السبحة */}
           <circle cx={CX} cy={CY} r={R} fill="none" stroke="#C9A227" strokeWidth="2.5" opacity="0.55" />
-          <circle cx={CX} cy={CY} r={R - 34} fill="#0B3D2E" stroke="#C9A227" strokeWidth="2" opacity="0.95" />
+          <circle cx={CX} cy={CY} r={R - 34} style={{ fill: "var(--card)" }} stroke="#C9A227" strokeWidth="2" opacity="0.95" />
 
           {/* الخرزات: تبدأ من الأعلى وتدور مع اتجاه عقارب الساعة */}
           {Array.from({ length: BEADS }, (_, i) => {
@@ -87,16 +87,15 @@ export default function Tasbeeh() {
             textAnchor="middle"
             fontSize={n >= 1000 ? 62 : 82}
             fontWeight="800"
-            fill={done ? "#F5D67A" : "#2EC4A6"}
-            style={{ transformOrigin: `${CX}px ${CY}px` }}
+            style={{ fill: done ? "var(--gold)" : "var(--emerald)", transformOrigin: `${CX}px ${CY}px` }}
           >
             {n}
           </text>
-          <text x={CX} y={CY + 48} textAnchor="middle" fontSize="21" fill="#F4EEDC">
+          <text x={CX} y={CY + 48} textAnchor="middle" fontSize="21" style={{ fill: "var(--ink)" }}>
             الهدف: {g}
           </text>
           {done && (
-            <text x={CX} y={CY - 52} textAnchor="middle" fontSize="20" fontWeight="700" fill="#F5D67A">
+            <text x={CX} y={CY - 52} textAnchor="middle" fontSize="20" fontWeight="700" style={{ fill: "var(--gold)" }}>
               تقبل الله 🌿
             </text>
           )}
