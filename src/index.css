@@ -234,12 +234,12 @@ tajweed.ghunnah { color: #ff7e1e; }
 @media (max-width:720px){
   .app{padding-bottom:8px}
   .social-links{margin-bottom:calc(130px + env(safe-area-inset-bottom)) !important}
-  .bottom-nav{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9997;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:10px 8px 8px;border-radius:26px;color:#f4eedc;
+  .bottom-nav{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9997;display:grid;grid-template-columns:repeat(6,1fr);gap:1px;padding:10px 5px 8px;border-radius:26px;color:#f4eedc;
     background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 42%,rgba(0,0,0,.25)),linear-gradient(135deg,rgba(29,133,99,.94),rgba(11,61,46,.96) 55%,rgba(5,35,26,.97));
     border:2px solid #c9a227;outline:1px solid rgba(242,214,122,.65);outline-offset:-6px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 18px 38px rgba(5,35,26,.55);backdrop-filter:blur(10px)}
-  .bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;padding:2px 0 0;border:0;background:transparent;color:#e8dfc4;font-weight:800;font-size:.85rem}
-  .bn-medal{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid rgba(242,214,122,.45);color:#f2d67a;transition:transform .22s,box-shadow .22s}
+  .bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;padding:2px 0 0;border:0;background:transparent;color:#e8dfc4;font-weight:800;font-size:.78rem}
+  .bn-medal{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid rgba(242,214,122,.45);color:#f2d67a;transition:transform .22s,box-shadow .22s}
   .bn-item.active{color:#f2d67a}
   .bn-item.active .bn-medal{transform:translateY(-8px) scale(1.08);color:#17382e;border:2px dotted #8a6a14;
     background:radial-gradient(circle at 35% 28%,#fff3c4,#f2d67a 45%,#d9a93b 78%,#b8860b);
