@@ -47,7 +47,7 @@ export default function InstallPrompt() {
     if (c.outcome === "accepted") setShow(false); else dismiss();
   };
   return (
-    <div style={{ position: "fixed", bottom: 176, left: 12, right: 12, zIndex: 9998, background: "linear-gradient(180deg,#1d8563,#0b3d2e)", border: "1px solid #c9a227", borderRadius: 16, padding: "10px 14px", direction: "rtl", boxShadow: "0 8px 24px rgba(0,0,0,.45)" }}>
+    <div style={{ position: "fixed", bottom: 112, left: 12, right: 12, zIndex: 9998, background: "linear-gradient(180deg,#1d8563,#0b3d2e)", border: "1px solid #c9a227", borderRadius: 16, padding: "10px 14px", direction: "rtl", boxShadow: "0 8px 24px rgba(0,0,0,.45)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <span style={{ color: "#fff", fontWeight: "bold", flex: 1 }}>ثبّت تطبيق أذكاري على جوالك 📱</span>
         <button onClick={install} style={{ background: "#c9a227", color: "#0b3d2e", border: "none", borderRadius: 20, padding: "7px 16px", fontWeight: "bold", cursor: "pointer" }}>تثبيت</button>
