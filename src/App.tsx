@@ -143,6 +143,37 @@ function SurahPage({ id, onBack, initialPage }: { id: number; onBack: () => void
   );
 }
 
+
+// شريط تنقل سفلي فاخر للجوال — أيقونات SVG ذهبية مرسومة، بلا إيموجي
+const navIcon = (kind: string) => {
+  const common = { width: 26, height: 26, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+  if (kind === 'adhkar') return (<svg {...common}><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z" fill="currentColor" stroke="none" opacity=".9"/><path d="M17.5 3.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6Z" fill="currentColor" stroke="none"/></svg>);
+  if (kind === 'duas') return (<svg {...common}><path d="M7 20c-1.8-2.6-2.4-5.6-1.6-8.6.3-1.2 1.9-1.4 2.5-.3L9.6 14V6.2c0-1.2 1.8-1.4 2.1-.2L13 10.6l1.3-4.6c.3-1.2 2.1-1 2.1.2V14l1.7-2.9c.6-1.1 2.2-.9 2.5.3.8 3 .2 6-1.6 8.6"/><path d="M7 20h10"/></svg>);
+  if (kind === 'tasbeeh') return (<svg {...common}>{Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return <circle key={i} cx={12+7.6*Math.sin(a)} cy={10.6-7.6*Math.cos(a)} r="1.55" fill="currentColor" stroke="none" opacity={i%3?0.75:1}/>;})}<path d="M12 18.2v1.6M10.6 21.4 12 19.8l1.4 1.6"/></svg>);
+  if (kind === 'quran') return (<svg {...common}><path d="M12 5.5C10 3.9 7 3.4 4 4v14c3-.6 6-.1 8 1.5 2-1.6 5-2.1 8-1.5V4c-3-.6-6-.1-8 1.5Z"/><path d="M12 5.5v14"/><path d="M12 9.2l1.5 1.8L12 12.8 10.5 11Z" fill="currentColor" stroke="none"/></svg>);
+  return (<svg {...common}><path d="M12 3.2c.9 1.8 4.4 3.4 4.4 6.3H7.6C7.6 6.6 11.1 5 12 3.2Z"/><path d="M5 20v-7.5M19 20v-7.5M3.6 20h16.8"/><path d="M9.8 20v-3.4a2.2 2.2 0 0 1 4.4 0V20"/><path d="M5 8.6V6.4M19 8.6V6.4M4 6.4h2M18 6.4h2"/></svg>);
+};
+
+type TabKey = 'adhkar' | 'duas' | 'hadith' | 'tasbeeh' | 'quran' | 'prayer';
+function BottomNav({ tab, setTab }: { tab: TabKey; setTab: (t: TabKey) => void }) {
+  const items: { key: TabKey; label: string }[] = [
+    { key: 'adhkar', label: 'أذكار' }, { key: 'duas', label: 'أدعية' },
+    { key: 'tasbeeh', label: 'سبحة' }, { key: 'quran', label: 'مصحف' }, { key: 'prayer', label: 'صلاة' },
+  ];
+  return (
+    <nav className="bottom-nav" aria-label="التنقل الرئيسي">
+      {items.map((it) => (
+        <button key={it.key} type="button" className={tab === it.key ? 'bn-item active' : 'bn-item'}
+          aria-current={tab === it.key ? 'page' : undefined} onClick={() => { setTab(it.key); window.scrollTo({ top: 0 }); }}>
+          <span className="bn-medal">{navIcon(it.key)}</span>
+          <span className="bn-label">{it.label}</span>
+          <span className="bn-dot" />
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 // ================= App =================
 export default function App() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
@@ -156,6 +187,8 @@ export default function App() {
 
   const [tab, setTab] = useState<'adhkar' | 'duas' | 'hadith' | 'tasbeeh' | 'quran' | 'prayer'>(() => { const q = new URLSearchParams(location.search).get('tab'); return q === 'duas' || q === 'hadith' || q === 'tasbeeh' || q === 'quran' || q === 'prayer' ? q : 'adhkar'; });
   const [duaSearch, setDuaSearch] = useState('');
+  const [fontScale, setFontScale] = useState(() => { try { const v = Number(localStorage.getItem('azkari_user_font')); return v >= 1 && v <= 1.4 ? v : 1; } catch { return 1; } });
+  function cycleFont() { const next = fontScale >= 1.3 ? 1 : Math.round((fontScale + 0.15) * 100) / 100; setFontScale(next); try { localStorage.setItem('azkari_user_font', String(next)); } catch {} }
   const [dhikrType, setDhikrType] = useState<'morning' | 'evening' | 'sleep' | 'prayer'>(() => { const q = new URLSearchParams(location.search).get('dhikr'); return q === 'evening' || q === 'sleep' || q === 'prayer' ? q : 'morning'; });
   const [counts, setCounts] = useState<Record<string, number>>(() => loadState().counts ?? {});
   const [tasbeeh, setTasbeeh] = useState(() => loadState().tasbeeh ?? 0);
@@ -364,7 +397,7 @@ export default function App() {
   }, [search]);
 
   return (
-    <div className="app" dir="rtl">
+    <div className="app" dir="rtl" style={{ ["--dhikr-scale" as any]: fontScale }}>
       <header className="header"><AccountButton />
         <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع المظلم'} title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع المظلم'}>{theme === 'dark' ? '🌞' : '🌙'}</button>
         <div className="brand"><img src="/img/logo.webp" alt="" width="56" height="56" /><h1>أذكاري</h1></div>
@@ -400,6 +433,7 @@ export default function App() {
           </div>
           <div className="progress">
             <span>أنجزت {finished} من {adhkar.length}</span>
+            <button type="button" className="font-btn" onClick={cycleFont} aria-label="تكبير خط الأذكار">حجم الخط أ{fontScale >= 1.3 ? '' : '+'}</button>
             <button style={{ ...beadBtn(false), width: 68, height: 68, fontSize: 16 }} onClick={() => setCounts((c) => { const n = { ...c }; adhkar.forEach((d) => delete n[d.id]); return n; })}>إعادة الكل</button>
           </div>
           {adhkar.map((d) => {
@@ -407,9 +441,10 @@ export default function App() {
             const left = Math.max(0, d.count - done);
             return (
               <div key={d.id} className={left === 0 ? 'dhikr-card done' : 'dhikr-card'}>
-                <h3>{d.title}</h3>
+                <div className="dhikr-head"><h3>{d.title}</h3>{left === 0 && <span className="done-badge">✓ اكتمل</span>}</div>
                 <p>{d.surah ? surahText(d.surah) : d.text}</p>
                 {d.src && <small className="src">{d.src}</small>}
+                <div className="dhikr-progress" aria-hidden="true"><div style={{ width: `${Math.min(100, (done / d.count) * 100)}%` }} /></div>
                 <div className="dhikr-row" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, marginTop: 14 }}>
                   <span style={{ fontSize: 14, opacity: 0.9 }}>المتبقي: {left} / {d.count}</span>
                   <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
@@ -435,7 +470,7 @@ export default function App() {
                       </button>
                     )}
                     <button
-                      style={{ padding: "10px 20px", borderRadius: "999px", background: "#14532D", color: "white", border: "2px solid #C9A227", fontSize: 15, fontWeight: "bold", cursor: "pointer" }}
+                      style={{ minHeight: 44, padding: "10px 20px", borderRadius: "999px", background: "#14532D", color: "white", border: "2px solid #C9A227", fontSize: 15, fontWeight: "bold", cursor: "pointer" }}
                       onClick={() => shareItem(d.title, `${d.title}\n${d.surah ? surahText(d.surah) : d.text}${d.count > 1 ? `\nيُقال ${d.count} مرات` : ''}${d.src ? `\n— ${d.src}` : ''}`)}
                     >
                       📤 مشاركة
@@ -539,6 +574,7 @@ export default function App() {
         </main>
       )}
 
+      <BottomNav tab={tab} setTab={setTab} />
       <footer>أذكاري — الدوادمي</footer>
     </div>
   );
