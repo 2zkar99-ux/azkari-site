@@ -232,8 +232,9 @@ tajweed.ghunnah { color: #ff7e1e; }
 .dhikr-row button,.seg button,.tabs button,.targets button,.mushaf-nav button,.surah-page>button{min-height:44px}
 .bottom-nav{display:none}
 @media (max-width:720px){
-  .app{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
-  .bottom-nav{position:fixed;inset-inline:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9997;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:10px 8px 8px;border-radius:26px;color:#f4eedc;
+  .app{padding-bottom:8px}
+  .social-links{margin-bottom:calc(130px + env(safe-area-inset-bottom)) !important}
+  .bottom-nav{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9997;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:10px 8px 8px;border-radius:26px;color:#f4eedc;
     background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 42%,rgba(0,0,0,.25)),linear-gradient(135deg,rgba(29,133,99,.94),rgba(11,61,46,.96) 55%,rgba(5,35,26,.97));
     border:2px solid #c9a227;outline:1px solid rgba(242,214,122,.65);outline-offset:-6px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 18px 38px rgba(5,35,26,.55);backdrop-filter:blur(10px)}
