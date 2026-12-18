@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabase } from './auth/supabase';
+import { supabase } from './lib/supabase';
 
 // الورد اليومي الشخصي: تقدم عبر 604 صفحات، سلسلة أيام، وأسبوع — بدون حساب
 const KEY = 'azkari_user_wird';

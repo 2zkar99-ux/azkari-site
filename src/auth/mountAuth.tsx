@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { AuthModal, OPEN_EVENT } from './AuthModal';
-import { supabase } from './supabase';
+import { supabase } from '../lib/supabase';
 import { installSyncHook, startSync, stopSync } from './sync';
 
 // نافذة الدخول تعمل في جذر مستقل، فلا تتداخل مع بقية التطبيق

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 // نص الآيات بعلامات التجويد من واجهة alquran.cloud (edition: quran-tajweed)، والألوان من دليلها الرسمي
-export const TAJWEED: Record<string, { c: string; n: string }> = {
+const TAJWEED: Record<string, { c: string; n: string }> = {
   h: { c: '#AAAAAA', n: 'همزة وصل' },
   s: { c: '#AAAAAA', n: 'حرف ساكن' },
   l: { c: '#AAAAAA', n: 'لام شمسية' },
@@ -21,7 +21,7 @@ export const TAJWEED: Record<string, { c: string; n: string }> = {
   g: { c: '#FF7E1E', n: 'غنة' },
 };
 
-export const LEGEND: { c: string; n: string }[] = [
+const LEGEND: { c: string; n: string }[] = [
   { c: '#AAAAAA', n: 'همزة الوصل، لام شمسية، حرف ساكن' },
   { c: '#537FFF', n: 'مد عادي (حركتان)' },
   { c: '#4050FF', n: 'مد جائز (2 أو 4 أو 6)' },

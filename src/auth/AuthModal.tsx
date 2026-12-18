@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { authConfigured, supabase } from './supabase';
+import { supabase } from '../lib/supabase';
 import { getSyncStatus, signOutClean, syncNow } from './sync';
 
 export const OPEN_EVENT = 'azkari:auth-open';
@@ -183,12 +183,7 @@ export function AuthModal() {
       <div className="auth-card" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="auth-close" onClick={() => setOpen(false)} aria-label="إغلاق">✕</button>
 
-        {!authConfigured ? (
-          <>
-            <h2>تسجيل الدخول</h2>
-            <p className="auth-msg err">لم يُضبط مفتاح Supabase بعد. أضف VITE_SUPABASE_ANON_KEY في إعدادات النشر ثم أعد النشر.</p>
-          </>
-        ) : session ? (
+        {session ? (
           <>
             <h2>أهلاً بك</h2>
             <p className="auth-user">أنت مسجّل الدخول بالبريد:</p>
