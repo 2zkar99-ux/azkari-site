@@ -15,7 +15,7 @@ function riyadhNow() {
 const shiftDate = (date: string, days: number) => { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); };
 
 function load(): WirdState {
-  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { perDay: s.perDay || 5, page: Math.min(Math.max(s.page || 1, 1), TOTAL + 1), done: Array.isArray(s.done) ? s.done : [], khatmas: s.khatmas || 0, today: s.today, extra: s.extra }; }
+  try { const parsed = JSON.parse(localStorage.getItem(KEY) || '{}'); const s = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}; return { perDay: s.perDay || 5, page: Math.min(Math.max(s.page || 1, 1), TOTAL + 1), done: Array.isArray(s.done) ? s.done : [], khatmas: s.khatmas || 0, today: s.today && typeof s.today === 'object' ? s.today : undefined, extra: s.extra && typeof s.extra === 'object' ? s.extra : undefined }; }
   catch { return { perDay: 5, page: 1, done: [], khatmas: 0 }; }
 }
 
