@@ -1,0 +1,29 @@
+-- جدولة إرسال نبضات اليوم كل ١٥ دقيقة — يُنفَّذ يدوياً بعد نشر Edge Function
+-- وضبط الأسرار. لا تضع أي مفتاح حقيقي في هذا الملف أو في المحادثة.
+--
+-- الخطوات اليدوية:
+-- 1) Supabase Dashboard → Database → Extensions: فعّل pg_cron و pg_net.
+-- 2) ولّد مفاتيح VAPID محلياً (مثال: npx web-push generate-vapid-keys) ولا ترسلها في المحادثة.
+-- 3) Vercel → Environment Variables: VITE_VAPID_PUBLIC_KEY = المفتاح العام فقط، ثم Redeploy.
+-- 4) Supabase → Edge Functions → send-pulses → Secrets:
+--    VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT=mailto:<بريدك>, CRON_SECRET=<قيمة عشوائية طويلة>
+--    وانشر الدالة: supabase functions deploy send-pulses
+-- 5) خزّن سر الجدولة في Vault من SQL Editor (استبدل القيمة بنفس CRON_SECRET):
+--    select vault.create_secret('<CRON_SECRET>', 'azkari_cron_secret');
+-- 6) نفّذ الجدولة أدناه بعد استبدال <PROJECT_REF> بمرجع مشروعك.
+
+-- select cron.schedule(
+--   'azkari-send-pulses',
+--   '*/15 * * * *',
+--   $$
+--   select net.http_post(
+--     url := 'https://<PROJECT_REF>.supabase.co/functions/v1/send-pulses',
+--     headers := jsonb_build_object(
+--       'Content-Type', 'application/json',
+--       'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'azkari_cron_secret')
+--     ),
+--     body := '{}'::jsonb
+--   );
+--   $$
+-- );
+-- لإيقاف الجدولة: select cron.unschedule('azkari-send-pulses');
