@@ -14,7 +14,7 @@ function arabicError(message: string): string {
   if (m.includes('invalid login credentials')) return 'البريد أو كلمة المرور غير صحيحة.';
   if (m.includes('email not confirmed')) return 'لم يتم تأكيد بريدك بعد. افتح رسالة التأكيد التي وصلتك.';
   if (m.includes('already registered')) return 'هذا البريد مسجّل مسبقاً، جرّب تسجيل الدخول.';
-  if (m.includes('password') && m.includes('at least')) return 'كلمة المرور يجب ألا تقل عن 6 أحرف.';
+  if (m.includes('password') && m.includes('at least')) return 'كلمة المرور قصيرة، اجعلها 8 أحرف على الأقل.';
   if (m.includes('rate limit') || m.includes('too many')) return 'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة.';
   if (m.includes('invalid email') || m.includes('unable to validate email')) return 'صيغة البريد الإلكتروني غير صحيحة.';
   if (m.includes('provider is not enabled') || m.includes('unsupported provider')) return 'الدخول بحساب Google غير مفعّل بعد في إعدادات Supabase.';
@@ -52,7 +52,7 @@ export function AuthModal() {
     const query = new URLSearchParams(window.location.search);
     const err = hash.get('error_description') || query.get('error_description') || hash.get('error') || query.get('error');
     if (!err) return;
-    setMsg({ type: 'err', text: `${arabicError(err)} (${err.replace(/\+/g, ' ')})` });
+    setMsg({ type: 'err', text: arabicError(err) }); // لا نعرض نصاً خاماً من الرابط
     setOpen(true);
     window.history.replaceState(null, '', window.location.pathname);
   }, []);
@@ -239,7 +239,7 @@ export function AuthModal() {
               <label htmlFor="auth-email">البريد الإلكتروني</label>
               <input id="auth-email" ref={emailRef} type="email" dir="ltr" autoComplete="email" placeholder="name@domain.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
               <label htmlFor="auth-password">كلمة المرور</label>
-              <input id="auth-password" type="password" dir="ltr" minLength={6} required value={password}
+              <input id="auth-password" type="password" dir="ltr" minLength={mode === 'signup' ? 8 : 6} required value={password}
                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'} onChange={(e) => setPassword(e.target.value)} />
               <div className="auth-row">
                 <label className="auth-remember">

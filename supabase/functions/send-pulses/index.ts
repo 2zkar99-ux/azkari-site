@@ -32,20 +32,35 @@ function localParts(tz: string) {
 }
 
 // @ts-ignore Deno global
+const PUSH_HOSTS = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
+function secretOk(given: string | null, expected: string | undefined): boolean {
+  if (!given || !expected) return false; // fail closed إن لم يُضبط السر
+  const a = new TextEncoder().encode(given), b = new TextEncoder().encode(expected);
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
 Deno.serve(async (req: Request) => {
   // @ts-ignore Deno global
   const env = Deno.env;
-  if (req.headers.get('x-cron-secret') !== env.get('CRON_SECRET')) {
+  if (req.method !== 'POST' || !secretOk(req.headers.get('x-cron-secret'), env.get('CRON_SECRET'))) {
     return new Response('unauthorized', { status: 401 });
   }
   webpush.setVapidDetails(env.get('VAPID_SUBJECT') || 'mailto:admin@example.com',
     env.get('VAPID_PUBLIC_KEY'), env.get('VAPID_PRIVATE_KEY'));
   const supabase = createClient(env.get('SUPABASE_URL'), env.get('SUPABASE_SERVICE_ROLE_KEY'));
   const { data: subs, error } = await supabase.from('push_subscriptions').select('*').eq('enabled', true).limit(1000);
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return Response.json({ error: 'internal' }, { status: 500 });
 
   let sent = 0, skipped = 0, removed = 0;
   for (const s of subs || []) {
+   try {
+    // دفاع ثانٍ: لا نرسل إلا لخدمات Push معروفة (حتى لو دخل صف قديم/خبيث)
+    let host = '';
+    try { host = new URL(s.endpoint).hostname; } catch { /* يُتخطى أدناه */ }
+    if (!PUSH_HOSTS.test(host)) { skipped++; continue; }
     const local = localParts(s.timezone || 'Asia/Riyadh');
     const types = Object.keys(CONTENT).filter((k) => s.types?.[k] && (k !== 'salawat' || local.friday));
     const target = types.reduce((n, k) => n + COUNTS[k], 0);
@@ -74,6 +89,7 @@ Deno.serve(async (req: Request) => {
         removed++;
       } else skipped++;
     }
+   } catch { skipped++; } // صف فاسد (منطقة زمنية مثلاً) لا يعطّل البقية
   }
   return Response.json({ sent, skipped, removed });
 });

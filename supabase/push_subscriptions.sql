@@ -33,12 +33,19 @@ create or replace function public.upsert_push_subscription(
 ) returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  if p_endpoint is null or length(p_endpoint) > 2048
-     or p_p256dh is null or length(p_p256dh) > 512
-     or p_auth is null or length(p_auth) > 512
+  -- endpoint من خدمة Push معروفة فقط: يمنع SSRF وإرسال طلبات لعناوين عشوائية
+  if p_endpoint is null or length(p_endpoint) not between 20 and 2048
+     or p_endpoint !~ '^https://(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/'
+     or p_p256dh is null or p_p256dh !~ '^[A-Za-z0-9_-]{80,120}$'
+     or p_auth is null or p_auth !~ '^[A-Za-z0-9_-]{16,64}$'
      or p_interval not in (15, 30, 60, 120)
-     or p_quiet_start !~ '^\d{2}:\d{2}$' or p_quiet_end !~ '^\d{2}:\d{2}$'
-     or jsonb_typeof(p_types) <> 'object' then
+     or p_quiet_start !~ '^([01]\d|2[0-3]):[0-5]\d$'
+     or p_quiet_end !~ '^([01]\d|2[0-3]):[0-5]\d$'
+     or p_timezone is null or p_timezone !~ '^[A-Za-z_]+(/[A-Za-z_+-]+){0,2}$'
+     or jsonb_typeof(p_types) <> 'object'
+     or length(p_types::text) > 200
+     or exists (select 1 from jsonb_object_keys(p_types) k
+                where k not in ('adhkar','verses','facts','salawat')) then
     raise exception 'invalid push subscription';
   end if;
   insert into public.push_subscriptions as s
