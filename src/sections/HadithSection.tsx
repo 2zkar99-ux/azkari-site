@@ -1,0 +1,22 @@
+import { PageHero } from '../components/PageHero';
+import { HADITHS } from '../data';
+import { copyText, shareItem } from '../lib/share';
+
+export function HadithSection({ setBanner }: { setBanner: (msg: string) => void }) {
+  // حديث اليوم: يتغير كل يوم بالتناوب على القائمة
+  const dayIndex = Math.floor(Date.now() / 86400000);
+  const todayHadith = HADITHS[dayIndex % HADITHS.length];
+  return (
+    <main>
+      <PageHero icon="hadith" title="الأحاديث" sub="من الأربعين النووية وغيرها" />
+      {[{ h: todayHadith, today: true }, ...HADITHS.filter((x) => x.id !== todayHadith.id).map((h) => ({ h, today: false }))].map(({ h, today }) => (
+        <div key={h.id} className={today ? 'dhikr-card today' : 'dhikr-card'}>
+          {today && <h3>حديث اليوم</h3>}
+          <p>{h.text}</p>
+          <small className="src">{h.narrator} — {h.src}</small>
+          <div className="dhikr-row"><button onClick={() => copyText(`${h.text}\n— ${h.narrator}، ${h.src}`, setBanner)}>نسخ</button><button onClick={() => shareItem('حديث', `${h.text}\n— ${h.narrator}، ${h.src}`, setBanner)}>📤 مشاركة</button></div>
+        </div>
+      ))}
+    </main>
+  );
+}
