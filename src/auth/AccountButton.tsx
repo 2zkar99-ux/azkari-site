@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabase } from './supabase';
+import { supabase } from '../lib/supabase';
 import { OPEN_EVENT } from './AuthModal';
 
 // بقايا نظام الدخول المحلي القديم كانت تحفظ كلمات المرور نصاً في المتصفح؛ نمسحها عند كل زيارة

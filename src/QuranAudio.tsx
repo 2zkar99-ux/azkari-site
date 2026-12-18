@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 type Moshaf = {
   id: number;
@@ -22,14 +22,7 @@ type ReadOption = {
   surahs: number[];
 };
 
-export default function QuranAudio({
-  surahId,
-  surahName = ''
-}: {
-  surahId: number;
-  surahName: string;
-}) {
-  void surahName;
+export default function QuranAudio({ surahId }: { surahId: number }) {
   const [reads, setReads] = useState<ReadOption[]>([]);
   const [selected, setSelected] = useState('');
   const [loading, setLoading] = useState(true);

@@ -135,7 +135,7 @@ function SurahPage({ id, onBack, initialPage }: { id: number; onBack: () => void
         <h2>{SURAH_NAMES[id] ?? `سورة ${id}`}</h2>
         <span>{ayahs.length} آية</span>
       </div>
-      <QuranAudio surahId={id} surahName={surahText(id)} />
+      <QuranAudio surahId={id} />
           <MushafPages id={id} initialPage={initialPage} />
       <AyahsView id={id} ayahs={ayahs} />
           
@@ -193,7 +193,6 @@ export default function App() {
   const [dhikrType, setDhikrType] = useState<'morning' | 'evening' | 'sleep' | 'prayer'>(() => { const q = new URLSearchParams(location.search).get('dhikr'); return q === 'evening' || q === 'sleep' || q === 'prayer' ? q : 'morning'; });
   const [counts, setCounts] = useState<Record<string, number>>(() => loadState().counts ?? {});
   const [tasbeeh, setTasbeeh] = useState(() => loadState().tasbeeh ?? 0);
-  const [tasbeehTarget, setTasbeehTarget] = useState(33);
     const [selectedSurahId, setSelectedSurahId] = useState<number | null>(null);
   const [wirdPage, setWirdPage] = useState<number | undefined>(undefined);
   const [banner, setBanner] = useState('');

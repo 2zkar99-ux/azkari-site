@@ -1,14 +1,12 @@
-import { supabase } from './supabase';
-import { SYNC_KEYS } from './syncKeys';
+import { supabase } from '../lib/supabase';
 
 // مزامنة حالة التطبيق (المحفوظة في localStorage) مع جدول user_state في Supabase.
-// تعمل مع أي مفتاح مذكور في syncKeys.ts دون تعديل بقية التطبيق.
 
 const META_KEY = 'azkari_sync_meta';
 const RELOAD_KEY = 'azkari_sync_reloads';
 type Meta = Record<string, { base: string | null; dirty: boolean }>;
 
-const keys = new Set(SYNC_KEYS);
+const keys = new Set(["azkari_state_v1", "azkari_user_wird"]);
 const rawSet = Storage.prototype.setItem;
 const rawRemove = Storage.prototype.removeItem;
 let userId: string | null = null;
