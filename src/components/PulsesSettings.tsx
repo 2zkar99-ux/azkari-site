@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import {
-  dailyTarget, parsePulses, pickPulse, progressPct, PULSE_TYPES, urlBase64ToUint8Array,
+  dailyTarget, parsePulses, permissionMessage, pickPulse, progressPct, PULSE_TYPES, urlBase64ToUint8Array,
   type PulseSettings, type PulseType,
 } from '../lib/pulses';
 import './pulses.css';
@@ -40,12 +40,22 @@ export function PulsesSettings() {
     return () => navigator.serviceWorker?.removeEventListener('message', onMsg);
   }, []);
 
-  async function syncSubscription(next: PulseSettings): Promise<string> {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return 'المتصفح لا يدعم إشعارات Push — ثبّت أذكاري كتطبيق أولاً.';
-    if (!VAPID_PUBLIC) return 'الإشعارات لم تُفعَّل على الخادم بعد (مفتاح VAPID غير مضبوط).';
-    const perm = await Notification.requestPermission();
-    if (perm !== 'granted') return 'لم يُسمح بالإشعارات من المتصفح.';
-    const reg = await navigator.serviceWorker.ready;
+  // serviceWorker.ready قد لا يُحسم أبداً إن لم يُسجَّل العامل — مهلة حتى لا يبدو الزر ميتاً
+  const swReady = () => Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error('sw-timeout')), 5000)),
+  ]);
+
+  async function syncSubscription(next: PulseSettings): Promise<{ ok: boolean; msg: string }> {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window))
+      return { ok: false, msg: permissionMessage('unsupported') };
+    // الإيقاف لا يحتاج إذناً جديداً
+    if (!next.enabled && Notification.permission !== 'granted') return { ok: true, msg: 'تم إيقاف نبضات اليوم.' };
+    if (!VAPID_PUBLIC) return { ok: false, msg: 'الإشعارات لم تُفعَّل على الخادم بعد (مفتاح VAPID غير مضبوط).' };
+    // عند الحظر لا يعرض المتصفح أي نافذة، فلا نطلب الإذن عبثاً بل نرشد للإعدادات
+    const perm = Notification.permission === 'denied' ? 'denied' : await Notification.requestPermission();
+    if (perm !== 'granted') return { ok: false, msg: permissionMessage(perm) };
+    const reg = await swReady();
     const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({
       userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC),
     });
@@ -56,14 +66,19 @@ export function PulsesSettings() {
       p_quiet_start: next.quietStart, p_quiet_end: next.quietEnd,
       p_types: next.types, p_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Riyadh',
     });
-    return error ? 'تعذّر حفظ الاشتراك على الخادم — تأكد أن جدول الإشعارات مُنشأ.' : 'تم تفعيل نبضات اليوم ✅ ستصلك حتى والموقع مغلق.';
+    if (error) return { ok: false, msg: 'تعذّر حفظ الاشتراك على الخادم — تأكد أن جدول الإشعارات مُنشأ.' };
+    return { ok: true, msg: next.enabled ? 'تم تفعيل نبضات اليوم ✅ ستصلك حتى والموقع مغلق.' : 'تم إيقاف نبضات اليوم.' };
   }
 
   async function toggleEnabled() {
     const next = { ...settings, enabled: !settings.enabled };
-    save(next); setBusy(true); setMsg('');
-    try { setMsg(await syncSubscription(next)); }
-    catch { setMsg('حدث خطأ أثناء التفعيل، حاول مرة أخرى.'); }
+    save(next); setBusy(true); setMsg(next.enabled ? 'جارٍ طلب إذن الإشعارات…' : 'جارٍ الإيقاف…');
+    try {
+      const r = await syncSubscription(next);
+      // لا يبقى المفتاح «مفعّلاً» إن فشل التفعيل فعلياً (مثل حظر الإذن)
+      if (!r.ok && next.enabled) save({ ...next, enabled: false });
+      setMsg(r.msg);
+    } catch { if (next.enabled) save({ ...next, enabled: false }); setMsg('حدث خطأ أثناء التفعيل، حاول مرة أخرى.'); }
     setBusy(false);
   }
 
@@ -74,17 +89,23 @@ export function PulsesSettings() {
   }
 
   async function testNow() {
-    if (!('serviceWorker' in navigator)) return setMsg('المتصفح لا يدعم الإشعارات.');
-    const perm = await Notification.requestPermission();
-    if (perm !== 'granted') return setMsg('لم يُسمح بالإشعارات من المتصفح.');
-    const reg = await navigator.serviceWorker.ready;
-    const pulse = pickPulse(settings.types, Math.floor(Date.now() / 86400000), read, new Date().getDay() === 5);
-    await reg.showNotification('أذكاري — نبضة اليوم', {
-      body: pulse?.text || 'سبحان الله وبحمده', icon: '/icon-192.png', badge: '/icon-192.png',
-      tag: 'azkari-pulse', requireInteraction: true, dir: 'rtl', lang: 'ar',
-      actions: [{ action: 'read', title: 'قرأته' }], data: { url: '/' },
-    } as NotificationOptions);
-    setMsg('أُرسل إشعار تجريبي 🔔');
+    // رد فوري مرئي عند كل ضغطة حتى لا يبدو الزر لا يستجيب
+    setBusy(true); setMsg('جارٍ تجهيز الإشعار التجريبي…');
+    try {
+      if (!('serviceWorker' in navigator) || !('Notification' in window)) return setMsg(permissionMessage('unsupported'));
+      const perm = Notification.permission === 'denied' ? 'denied' : await Notification.requestPermission();
+      if (perm !== 'granted') return setMsg(permissionMessage(perm));
+      const reg = await swReady();
+      const pulse = pickPulse(settings.types, Math.floor(Date.now() / 86400000), read, new Date().getDay() === 5);
+      await reg.showNotification('أذكاري — نبضة اليوم', {
+        body: pulse?.text || 'سبحان الله وبحمده', icon: '/icon-192.png', badge: '/icon-192.png',
+        tag: 'azkari-pulse', requireInteraction: true, dir: 'rtl', lang: 'ar',
+        actions: [{ action: 'read', title: 'قرأته' }], data: { url: '/' },
+      } as NotificationOptions);
+      setMsg('أُرسل إشعار تجريبي 🔔 اسحب شريط الإشعارات لرؤيته.');
+    } catch {
+      setMsg('تعذّر إرسال الإشعار التجريبي — حدّث الصفحة ثم حاول مرة أخرى، وتأكد أن الإشعارات مسموحة لهذا الموقع.');
+    } finally { setBusy(false); }
   }
 
   const toggleType = (key: PulseType) => update({ types: { ...settings.types, [key]: !settings.types[key] } });
@@ -119,8 +140,10 @@ export function PulsesSettings() {
                 </button>
               ))}
             </div>
-            <button type="button" className="pulse-test" onClick={testNow}>▶ جرّب الإشعار الآن</button>
-            {msg && <p className="pulse-msg" role="status">{msg}</p>}
+            <button type="button" className="pulse-test" onClick={testNow} disabled={busy}>
+              {busy ? 'جارٍ التنفيذ…' : '▶ جرّب الإشعار الآن'}
+            </button>
+            {msg && <p className="pulse-msg" role="status" aria-live="polite">{msg}</p>}
           </div>
 
           <h3 className="pulse-types-title">أنواع النبضات في الإشعارات</h3>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyTarget, DEFAULT_PULSES, inQuietHours, parsePulses, pickPulse, progressPct } from './pulses';
+import { dailyTarget, DEFAULT_PULSES, inQuietHours, parsePulses, permissionMessage, pickPulse, progressPct } from './pulses';
 
 describe('pulses', () => {
   it('parses defaults and rejects bad values', () => {
@@ -19,6 +19,14 @@ describe('pulses', () => {
     expect(progressPct(4, 8)).toBe(50);
     expect(progressPct(99, 8)).toBe(100);
     expect(progressPct(1, 0)).toBe(0);
+  });
+  it('permission message guides when blocked, silent when granted', () => {
+    expect(permissionMessage('granted')).toBe('');
+    // المحظور لا تظهر له نافذة إذن، فالرسالة ترشد لإعدادات الموقع يدوياً
+    expect(permissionMessage('denied')).toContain('محظورة');
+    expect(permissionMessage('denied')).toContain('سماح');
+    expect(permissionMessage('default')).toContain('سماح');
+    expect(permissionMessage('unsupported')).toContain('لا يدعم');
   });
   it('pick respects enabled types', () => {
     const only = { adhkar: false, verses: true, facts: false, salawat: false };
