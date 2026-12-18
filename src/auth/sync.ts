@@ -17,7 +17,7 @@ let hooked = false;
 const status: { lastPushAt: string | null; lastError: string | null } = { lastPushAt: null, lastError: null };
 
 function readMeta(): Meta {
-  try { return JSON.parse(localStorage.getItem(META_KEY) ?? '{}') as Meta; } catch { return {}; }
+  try { const parsed = JSON.parse(localStorage.getItem(META_KEY) ?? '{}'); return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Meta : {}; } catch { return {}; }
 }
 function writeMeta(m: Meta) { rawSet.call(localStorage, META_KEY, JSON.stringify(m)); }
 
