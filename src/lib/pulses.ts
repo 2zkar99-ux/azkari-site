@@ -53,6 +53,13 @@ export function pickPulse(types: Record<PulseType, boolean>, daySeed: number, in
   const pool = PULSE_CONTENT[type];
   return { type, text: pool[(daySeed * 7 + index) % pool.length] };
 }
+// عند «denied» لا يعرض المتصفح نافذة إذن أبداً، فالرسالة يجب أن ترشد للإعدادات يدوياً
+export function permissionMessage(perm: NotificationPermission | 'unsupported'): string {
+  if (perm === 'granted') return '';
+  if (perm === 'denied') return 'الإشعارات محظورة من المتصفح، ولن تظهر نافذة طلب إذن. اضغط أيقونة القفل أو إعدادات الموقع بجانب رابط أذكاري ← الإشعارات ← سماح، ثم ارجع واضغط الزر مرة أخرى.';
+  if (perm === 'unsupported') return 'هذا المتصفح لا يدعم الإشعارات — ثبّت أذكاري كتطبيق أو جرّب متصفحاً آخر.';
+  return 'لم يتم السماح بالإشعارات بعد — اضغط «سماح» في نافذة المتصفح عند ظهورها، ثم جرّب مرة أخرى.';
+}
 export const urlBase64ToUint8Array = (b64: string) => {
   const pad = '='.repeat((4 - (b64.length % 4)) % 4);
   const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
