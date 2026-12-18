@@ -218,3 +218,38 @@ body::after{content:"";position:fixed;top:50%;left:50%;width:min(78vw,440px);hei
   .bn-item.active .bn-dot{background:#f2d67a;box-shadow:0 0 8px #f2d67a}
 }
 @media (prefers-reduced-motion:reduce){.bn-medal,.dhikr-progress div{transition:none}}
+
+/* أيقونات متحركة فاخرة — المختارة فقط تتحرك، والباقي ثابت (2026-12-18) */
+@keyframes az-selected-float{
+  0%,100%{transform:translateY(-8px) scale(1.08);box-shadow:0 0 0 3px rgba(242,214,122,.35),0 10px 22px rgba(201,162,39,.55)}
+  50%{transform:translateY(-13px) scale(1.11);box-shadow:0 0 0 5px rgba(242,214,122,.5),0 14px 30px rgba(201,162,39,.75),0 0 26px rgba(242,214,122,.65)}
+}
+@keyframes az-selected-shine{
+  0%{transform:translateX(160%) skewX(-18deg);opacity:0}
+  18%{opacity:.85}
+  42%,100%{transform:translateX(-220%) skewX(-18deg);opacity:0}
+}
+@keyframes az-selected-sparkle{
+  0%,100%{opacity:.25;transform:scale(.7) rotate(0deg)}
+  50%{opacity:1;transform:scale(1.15) rotate(24deg)}
+}
+@keyframes az-selected-icon-float{
+  0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 5px rgba(201,162,39,.55))}
+  50%{transform:translateY(-4px) scale(1.06);filter:drop-shadow(0 4px 12px rgba(201,162,39,.85))}
+}
+@media (max-width:720px){
+  .bn-medal{position:relative;overflow:hidden}
+  .bn-item.active .bn-medal{animation:az-selected-float 2.6s ease-in-out infinite}
+  .bn-item.active .bn-medal::before{content:"✦";position:absolute;top:1px;inset-inline-end:4px;font-size:10px;line-height:1;color:#8a6a14;animation:az-selected-sparkle 1.8s ease-in-out infinite;pointer-events:none}
+  .bn-item.active .bn-medal::after{content:"";position:absolute;top:0;bottom:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:az-selected-shine 2.8s ease-in-out infinite;pointer-events:none}
+  .bn-item.active .bn-dot{animation:az-selected-sparkle 1.8s ease-in-out infinite}
+}
+/* أيقونة القسم المختار في التبويبات العلوية وبطاقة القسم */
+.tabs button{position:relative;overflow:hidden}
+.tabs button.active img{animation:az-selected-icon-float 2.6s ease-in-out infinite}
+.tabs button.active::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,244,201,.45),transparent);animation:az-selected-shine 2.8s ease-in-out infinite;pointer-events:none}
+.hero img{animation:az-selected-icon-float 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+  .bn-item.active .bn-medal,.bn-item.active .bn-medal::before,.bn-item.active .bn-medal::after,
+  .bn-item.active .bn-dot,.tabs button.active img,.tabs button.active::after,.hero img{animation:none}
+}
