@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
+import { WIRD_TOTAL as TOTAL, parseWird, shiftDate, wirdStreak, type WirdState } from './lib/logic';
 
 // الورد اليومي الشخصي: تقدم عبر 604 صفحات، سلسلة أيام، وأسبوع — بدون حساب
 const KEY = 'azkari_user_wird';
-const TOTAL = 604;
-type WirdState = { perDay: number; page: number; done: string[]; khatmas: number; today?: { date: string; start: number; end: number }; extra?: { date: string; pages: number } };
 
 function riyadhNow() {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', weekday: 'short' }).formatToParts(new Date());
@@ -12,12 +11,7 @@ function riyadhNow() {
   parts.forEach((p) => { v[p.type] = p.value; });
   return { date: `${v.year}-${v.month}-${v.day}`, sec: Number(v.hour) * 3600 + Number(v.minute) * 60 + Number(v.second), weekday: v.weekday };
 }
-const shiftDate = (date: string, days: number) => { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); };
-
-function load(): WirdState {
-  try { const parsed = JSON.parse(localStorage.getItem(KEY) || '{}'); const s = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}; return { perDay: s.perDay || 5, page: Math.min(Math.max(s.page || 1, 1), TOTAL + 1), done: Array.isArray(s.done) ? s.done : [], khatmas: s.khatmas || 0, today: s.today && typeof s.today === 'object' ? s.today : undefined, extra: s.extra && typeof s.extra === 'object' ? s.extra : undefined }; }
-  catch { return { perDay: 5, page: 1, done: [], khatmas: 0 }; }
-}
+const load = (): WirdState => parseWird(localStorage.getItem(KEY));
 
 export function Wird({ onRead }: { onRead: (page: number) => void }) {
   const [s, setS] = useState<WirdState>(load);
@@ -41,8 +35,7 @@ export function Wird({ onRead }: { onRead: (page: number) => void }) {
   const pages = Math.max(0, end - start + 1);
 
   // السلسلة: أيام متتالية منتهية اليوم أو أمس
-  let streak = 0; let cursor = s.done.includes(now.date) ? now.date : shiftDate(now.date, -1);
-  while (s.done.includes(cursor)) { streak++; cursor = shiftDate(cursor, -1); }
+  const streak = wirdStreak(s.done, now.date);
 
   const remain = 86400 - now.sec;
   const countdown = [remain / 3600, (remain % 3600) / 60, remain % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
