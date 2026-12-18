@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createQuran } from '@calgiellc/quran';
 import { MushafPages, SURAH_START_PAGES } from './MushafPages';
 import { Wird } from './Wird';
+import { incrementCount, prayerCountdown, remainingCount, timeToMin } from './lib/logic';
 import { AyahsView } from './AyahsView';
 import QuranAudio from './QuranAudio';
 import { MORNING_ADHKAR, PRAYER_ADHKAR, EVENING_ADHKAR, SLEEP_ADHKAR, DUAS, HADITHS, DHIKR_AUDIO } from './data';
@@ -257,10 +258,9 @@ export default function App() {
       { name: 'الفجر', time: '05:09' }, { name: 'الشروق', time: '06:32' }, { name: 'الظهر', time: '11:53' },
       { name: 'العصر', time: '14:54' }, { name: 'المغرب', time: '17:14' }, { name: 'العشاء', time: '18:44' },
     ];
-    const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
     return fallback.map((p) => {
       const time = live?.[p.name]?.slice(0, 5) ?? p.time;
-      return { name: p.name, time, min: toMin(time) };
+      return { name: p.name, time, min: timeToMin(time) };
     });
   }, [live]);
 
@@ -271,14 +271,10 @@ export default function App() {
   }, [prayerTimes, nowMin, tomorrowFajr]);
 
   // العد التنازلي للصلاة القادمة — بعد العشاء يُحسب لفجر الغد
-  const countdown = useMemo(() => {
-    const upcoming = prayerTimes.find((p) => p.min > nowMin);
-    const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-    const targetMin = upcoming ? upcoming.min : (tomorrowFajr ? toMin(tomorrowFajr) : prayerTimes[0].min) + 1440;
-    const left = Math.max(0, targetMin * 60 - nowSec);
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${pad(Math.floor(left / 3600))}:${pad(Math.floor((left % 3600) / 60))}:${pad(left % 60)}`;
-  }, [prayerTimes, nowMin, nowSec, tomorrowFajr]);
+  const countdown = useMemo(
+    () => prayerCountdown(prayerTimes.map((p) => p.min), nowMin, nowSec, tomorrowFajr ? timeToMin(tomorrowFajr) : undefined),
+    [prayerTimes, nowMin, nowSec, tomorrowFajr],
+  );
 
   // تذكيرات الأذكار: صباحاً بعد الفجر بـ30 دقيقة، ومساءً بعد العصر بـ30 دقيقة (من مواقيت اليوم المجلوبة)
   async function toggleAdhkarReminders(on: boolean) {
@@ -438,7 +434,7 @@ export default function App() {
           </div>
           {adhkar.map((d) => {
             const done = counts[d.id] ?? 0;
-            const left = Math.max(0, d.count - done);
+            const left = remainingCount(done, d.count);
             return (
               <div key={d.id} className={left === 0 ? 'dhikr-card done' : 'dhikr-card'}>
                 <div className="dhikr-head"><h3>{d.title}</h3>{left === 0 && <span className="done-badge">✓ اكتمل</span>}</div>
@@ -450,7 +446,7 @@ export default function App() {
                   <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                     <button
                       style={beadBtn(true)}
-                      onClick={() => setCounts((c) => ({ ...c, [d.id]: Math.min(d.count, (c[d.id] ?? 0) + 1) }))}
+                      onClick={() => setCounts((c) => ({ ...c, [d.id]: incrementCount(c[d.id] ?? 0, d.count) }))}
                     >
                       سبّح
                     </button>

@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { SYNC_KEYS, isSyncKey } from '../lib/logic';
 
 // مزامنة حالة التطبيق (المحفوظة في localStorage) مع جدول user_state في Supabase.
 
@@ -6,7 +7,7 @@ const META_KEY = 'azkari_sync_meta';
 const RELOAD_KEY = 'azkari_sync_reloads';
 type Meta = Record<string, { base: string | null; dirty: boolean }>;
 
-const keys = new Set(["azkari_state_v1", "azkari_user_wird"]);
+const keys = new Set<string>(SYNC_KEYS);
 const rawSet = Storage.prototype.setItem;
 const rawRemove = Storage.prototype.removeItem;
 let userId: string | null = null;
@@ -25,7 +26,7 @@ export function installSyncHook() {
   hooked = true;
   Storage.prototype.setItem = function (this: Storage, k: string, v: string) {
     rawSet.call(this, k, v);
-    if (this === localStorage && keys.has(k)) markDirty(k);
+    if (this === localStorage && isSyncKey(k)) markDirty(k);
   };
 }
 

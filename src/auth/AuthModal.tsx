@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { getSyncStatus, signOutClean, syncNow } from './sync';
+import { EMAIL_COOLDOWN_SECONDS, nextCooldown } from '../lib/logic';
 
 export const OPEN_EVENT = 'azkari:auth-open';
 
@@ -58,7 +59,7 @@ export function AuthModal() {
 
   useEffect(() => {
     if (emailCooldown <= 0) return;
-    const timer = window.setTimeout(() => setEmailCooldown((s) => Math.max(0, s - 1)), 1000);
+    const timer = window.setTimeout(() => setEmailCooldown(nextCooldown), 1000);
     return () => window.clearTimeout(timer);
   }, [emailCooldown]);
 
@@ -136,7 +137,7 @@ export function AuthModal() {
       ...(captchaToken ? { captchaToken } : {}),
     });
     setBusy(false);
-    if (!error) setEmailCooldown(30);
+    if (!error) setEmailCooldown(EMAIL_COOLDOWN_SECONDS);
     setMsg(error
       ? { type: 'err', text: arabicError(error.message) }
       : { type: 'ok', text: 'أرسلنا رابط استعادة كلمة المرور إلى بريدك.' });
@@ -152,7 +153,7 @@ export function AuthModal() {
       options: { emailRedirectTo: window.location.origin, ...(captchaToken ? { captchaToken } : {}) },
     });
     setBusy(false);
-    if (!error) setEmailCooldown(30);
+    if (!error) setEmailCooldown(EMAIL_COOLDOWN_SECONDS);
     setMsg(error
       ? { type: 'err', text: arabicError(error.message) }
       : { type: 'ok', text: 'أرسلنا رابط الدخول إلى بريدك. افتحه من هذا الجهاز.' });
