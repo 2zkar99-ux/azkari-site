@@ -31,6 +31,7 @@ export function AuthModal() {
   const [busy, setBusy] = useState(false);
   const [remember, setRemember] = useState(() => localStorage.getItem('azkari_remember') !== '0');
   const [captchaToken, setCaptchaToken] = useState('');
+  const [emailCooldown, setEmailCooldown] = useState(0);
   const captchaRef = useRef<HTMLDivElement>(null);
   const turnstileKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
   const [msg, setMsg] = useState<Msg>(null);
@@ -54,6 +55,12 @@ export function AuthModal() {
     setOpen(true);
     window.history.replaceState(null, '', window.location.pathname);
   }, []);
+
+  useEffect(() => {
+    if (emailCooldown <= 0) return;
+    const timer = window.setTimeout(() => setEmailCooldown((s) => Math.max(0, s - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [emailCooldown]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -120,7 +127,7 @@ export function AuthModal() {
   }
 
   async function forgotPassword() {
-    if (!supabase || busy) return;
+    if (!supabase || busy || emailCooldown > 0) return;
     if (!email.trim()) { setMsg({ type: 'err', text: 'اكتب بريدك الإلكتروني أولاً.' }); return; }
     setBusy(true);
     setMsg(null);
@@ -129,21 +136,23 @@ export function AuthModal() {
       ...(captchaToken ? { captchaToken } : {}),
     });
     setBusy(false);
+    if (!error) setEmailCooldown(30);
     setMsg(error
       ? { type: 'err', text: arabicError(error.message) }
       : { type: 'ok', text: 'أرسلنا رابط استعادة كلمة المرور إلى بريدك.' });
   }
 
   async function magicLink() {
-    if (!supabase || busy) return;
+    if (!supabase || busy || emailCooldown > 0) return;
     if (!email.trim()) { setMsg({ type: 'err', text: 'اكتب بريدك الإلكتروني أولاً.' }); return; }
     setBusy(true);
     setMsg(null);
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: window.location.origin, ...(captchaToken ? { captchaToken } : {}) },
     });
     setBusy(false);
+    if (!error) setEmailCooldown(30);
     setMsg(error
       ? { type: 'err', text: arabicError(error.message) }
       : { type: 'ok', text: 'أرسلنا رابط الدخول إلى بريدك. افتحه من هذا الجهاز.' });
@@ -237,7 +246,7 @@ export function AuthModal() {
                   تذكر بياناتي
                 </label>
                 {mode === 'login' && (
-                  <button type="button" className="auth-forgot" onClick={forgotPassword} disabled={busy}>نسيت كلمة المرور؟</button>
+                  <button type="button" className="auth-forgot" onClick={forgotPassword} disabled={busy || emailCooldown > 0}>نسيت كلمة المرور؟{emailCooldown > 0 ? ` (${emailCooldown})` : ''}</button>
                 )}
               </div>
               {turnstileKey && <div ref={captchaRef} className="auth-captcha" />}
@@ -245,7 +254,7 @@ export function AuthModal() {
                 {busy ? 'جارٍ التنفيذ…' : mode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب'}
               </button>
             </form>
-            <button type="button" className="auth-link" onClick={magicLink} disabled={busy}>أرسل لي رابط دخول إلى بريدي</button>
+            <button type="button" className="auth-link" onClick={magicLink} disabled={busy || emailCooldown > 0}>أرسل لي رابط دخول إلى بريدي{emailCooldown > 0 ? ` (انتظر ${emailCooldown} ثانية)` : ''}</button>
             {msg && <p className={`auth-msg ${msg.type}`} role="status">{msg.text}</p>}
           </>
         )}
