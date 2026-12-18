@@ -1,0 +1,26 @@
+/* نبضات اليوم — بهوية أذكاري: أخضر داكن وذهبي */
+.pulses{margin:0 0 14px}
+.pulses-open{width:100%;padding:12px 16px;border:2px solid var(--gold);border-radius:16px;background:var(--card);font-weight:800;color:var(--emerald);display:flex;justify-content:space-between}
+.pulses-body{margin-top:10px;display:grid;gap:10px}
+.pulse-card{padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 4px 14px rgba(11,61,46,.08)}
+.pulse-card h3,.pulse-card h4{margin:0;color:var(--ink)}
+.pulse-card p{margin:2px 0;color:var(--muted);font-size:.9rem}
+.pulse-progress{display:flex;justify-content:space-between;align-items:center}
+.pulse-quiet{color:var(--gold)!important;font-weight:700}
+.pulse-ring{--pct:0;width:92px;height:92px;flex:none;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--card) 72%,transparent 73%),conic-gradient(var(--emerald) calc(var(--pct)*1%),var(--soft) 0)}
+.pulse-ring strong{font-size:1.25rem;color:var(--emerald);line-height:1.1}
+.pulse-ring small{color:var(--muted)}
+.pulse-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pulse-switch{flex:none;width:58px;height:32px;padding:3px;border:0;border-radius:999px;background:#cbd5cf;transition:background .25s}
+.pulse-switch span{display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .25s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.pulse-switch.on{background:var(--emerald-deep)}
+.pulse-switch.on span{transform:translateX(-26px)}
+.pulse-intervals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.pulse-intervals button{padding:9px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700}
+.pulse-intervals button.active{background:var(--emerald-deep);border-color:var(--emerald-deep);color:#fff}
+.pulse-test{width:100%;padding:13px;border:0;border-radius:14px;background:var(--emerald-deep);color:#fff;font-weight:800}
+.pulse-msg{margin-top:10px!important;color:var(--emerald)!important;font-weight:700}
+.pulse-types-title{margin:8px 0 0}
+.pulse-types-desc{margin:0;color:var(--muted);font-size:.9rem}
+.pulse-count{padding:2px 10px;border-radius:999px;background:var(--soft-gold);color:var(--gold);font-size:.78rem}
+@media (prefers-reduced-motion:reduce){.pulse-switch,.pulse-switch span{transition:none}}

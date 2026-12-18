@@ -4,6 +4,7 @@ import { initialDhikrType, initialTab, type DhikrType, type TabKey } from './app
 import { AppHeader } from './components/AppHeader';
 import { BottomNav } from './components/BottomNav';
 import { TopTabs } from './components/TopTabs';
+import { PulsesSettings } from './components/PulsesSettings';
 import { useAdhanAlarm } from './hooks/useAdhanAlarm';
 import { useAdhkarReminders } from './hooks/useAdhkarReminders';
 import { useBanner } from './hooks/useBanner';
@@ -59,6 +60,7 @@ export default function App() {
     <div className="app" dir="rtl" style={{ ['--dhikr-scale' as any]: fontScale }}>
       <AppHeader theme={theme} toggleTheme={toggleTheme} nextPrayer={schedule.nextPrayer} countdown={schedule.countdown} banner={banner} />
       <TopTabs tab={tab} setTab={setTab} />
+      <PulsesSettings />
 
       {tab === 'adhkar' && (
         <AdhkarSection
