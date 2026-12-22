@@ -23,7 +23,7 @@ export default function AccountButton() {
       type="button"
       data-account-btn="1"
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
-      style={{ position: 'absolute', top: 12, left: 16, padding: '8px 18px', borderRadius: 12, background: '#0B5A3A', color: '#fff', border: '2px solid #C9A227' }}
+      style={{ position: 'absolute', top: 12, left: 16, padding: '8px 18px', minHeight: 44, minWidth: 44, borderRadius: 12, background: '#0B5A3A', color: '#fff', border: '2px solid #C9A227' }}
     >
       {loggedIn ? 'حسابي' : 'دخول'}
     </button>

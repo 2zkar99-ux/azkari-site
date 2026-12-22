@@ -253,3 +253,12 @@ body::after{content:"";position:fixed;top:50%;left:50%;width:min(78vw,440px);hei
   .bn-item.active .bn-medal,.bn-item.active .bn-medal::before,.bn-item.active .bn-medal::after,
   .bn-item.active .bn-dot,.tabs button.active img,.tabs button.active::after,.hero img{animation:none}
 }
+
+/* تلميع ui-taste (2026-12-22): جوال بلا تنقل مكرر + تباين صلاة + أيقونات صور فاخرة */
+.header p{opacity:1;width:fit-content;max-width:100%;padding:2px 14px;border-radius:999px;background:rgba(5,35,26,.55);border:1px solid rgba(242,214,122,.35)}
+.header .countdown{color:#ffe9a3}
+@media (max-width:720px){
+  .tabs{display:none}
+  .bn-medal img{width:34px;height:34px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(242,214,122,.55)}
+  .bn-item.active .bn-medal img{box-shadow:0 0 0 2px #8a6a14}
+}
