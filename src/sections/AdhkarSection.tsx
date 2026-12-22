@@ -29,6 +29,7 @@ const HERO_TITLE: Record<DhikrType, string> = { morning: 'أذكار الصبا�
 export function AdhkarSection(p: Props) {
   const adhkar = LISTS[p.dhikrType];
   const finished = adhkar.filter((d) => (p.counts[d.id] ?? 0) >= d.count).length;
+  const currentId = adhkar.find((d) => (p.counts[d.id] ?? 0) < d.count)?.id;
   return (
     <>
       <main>
@@ -47,15 +48,16 @@ export function AdhkarSection(p: Props) {
           <button className={p.dhikrType === 'prayer' ? 'active' : ''} onClick={() => p.setDhikrType('prayer')}>🕌 أذكار الصلاة</button>
         </div>
         <div className="progress">
-          <span>أنجزت {finished} من {adhkar.length}</span>
+          <span>تقدمك اليوم — {finished} من {adhkar.length}</span>
           <button type="button" className="font-btn" onClick={p.cycleFont} aria-label="تكبير خط الأذكار">حجم الخط أ{p.fontScale >= 1.3 ? '' : '+'}</button>
           <button style={{ ...beadBtn(false), width: 68, height: 68, fontSize: 16 }} onClick={() => p.setCounts((c) => { const n = { ...c }; adhkar.forEach((d) => delete n[d.id]); return n; })}>إعادة الكل</button>
         </div>
+        <div className="today-progress" role="progressbar" aria-label={`تقدمك اليوم: ${finished} من ${adhkar.length}`} aria-valuemin={0} aria-valuemax={adhkar.length} aria-valuenow={finished}><div style={{ width: `${adhkar.length ? (finished / adhkar.length) * 100 : 0}%` }} /></div>
         {adhkar.map((d) => {
           const done = p.counts[d.id] ?? 0;
           const left = remainingCount(done, d.count);
           return (
-            <div key={d.id} className={left === 0 ? 'dhikr-card done' : 'dhikr-card'}>
+            <div key={d.id} className={left === 0 ? 'dhikr-card done' : d.id === currentId ? 'dhikr-card current' : 'dhikr-card'}>
               <div className="dhikr-head"><h3>{d.title}</h3>{left === 0 && <span className="done-badge">✓ اكتمل</span>}</div>
               <p>{d.surah ? surahText(d.surah) : d.text}</p>
               {d.src && <small className="src">{d.src}</small>}

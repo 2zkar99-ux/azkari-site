@@ -262,3 +262,12 @@ body::after{content:"";position:fixed;top:50%;left:50%;width:min(78vw,440px);hei
   .bn-medal img{width:34px;height:34px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(242,214,122,.55)}
   .bn-item.active .bn-medal img{box-shadow:0 0 0 2px #8a6a14}
 }
+
+/* تلميع + SEO (2026-12-22): شريط تقدم اليوم + حد ذهبي للبطاقة الحالية + تباين صلاة أقوى */
+.today-progress{height:6px;margin:0 0 14px;border-radius:99px;background:var(--soft);overflow:hidden}
+.today-progress div{height:100%;border-radius:99px;background:linear-gradient(90deg,#d9a93b,#f2d67a);transition:width .35s}
+.dhikr-card.current{border:1px solid var(--gold);box-shadow:0 6px 18px rgba(201,162,39,.14)}
+.dhikr-card.current h3{font-size:1.15rem}
+.header p{background:rgba(3,24,17,.72);border-color:rgba(242,214,122,.55)}
+.header .countdown{font-size:1.08em}
+@media (prefers-reduced-motion:reduce){.today-progress div{transition:none}}

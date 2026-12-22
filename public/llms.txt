@@ -1,0 +1,15 @@
+# أذكاري (Azkari)
+
+> أذكاري تطبيق ويب مجاني بالعربية لأذكار الصباح والمساء والنوم وبعد الصلاة (من حصن المسلم) مع عدّاد تكرار تفاعلي، وأدعية وأحاديث وسبحة إلكترونية والمصحف بألوان التجويد ومواقيت الصلاة.
+
+## الصفحات الرئيسية
+- [أذكاري — التطبيق](https://azkari-site-murex.vercel.app/): أذكار بعدّاد، مصحف، سبحة، مواقيت صلاة.
+- [أذكار الصباح](https://azkari-site-murex.vercel.app/adhkar-sabah.html)
+- [أذكار المساء](https://azkari-site-murex.vercel.app/adhkar-masaa.html)
+- [أذكار النوم](https://azkari-site-murex.vercel.app/adhkar-nawm.html)
+- [أذكار بعد الصلاة](https://azkari-site-murex.vercel.app/adhkar-baad-salah.html)
+- [آية الكرسي](https://azkari-site-murex.vercel.app/ayat-kursi.html)
+- [سيد الاستغفار](https://azkari-site-murex.vercel.app/sayyid-istighfar.html)
+- [أدعية من القرآن](https://azkari-site-murex.vercel.app/adiya-quraniya.html)
+- [أحاديث نبوية قصيرة](https://azkari-site-murex.vercel.app/ahadith-qasira.html)
+- [من نحن](https://azkari-site-murex.vercel.app/about.html)
