@@ -51,7 +51,7 @@ export function AdhkarSection(p: Props) {
           <button type="button" className="font-btn" onClick={p.cycleFont} aria-label="تكبير خط الأذكار">حجم الخط أ{p.fontScale >= 1.3 ? '' : '+'}</button>
           <button style={{ ...beadBtn(false), width: 68, height: 68, fontSize: 16 }} onClick={() => p.setCounts((c) => { const n = { ...c }; adhkar.forEach((d) => delete n[d.id]); return n; })}>إعادة الكل</button>
         </div>
-        <div className="today-progress" role="progressbar" aria-label={`تقدمك اليوم: ${finished} من ${adhkar.length}`} aria-valuemin={0} aria-valuemax={adhkar.length} aria-valuenow={finished}><div style={{ width: `${adhkar.length ? (finished / adhkar.length) * 100 : 0}%` }} /></div>
+        <div className="today-progress" role="progressbar" aria-label={`تقدمك اليوم: ${finished} من ${adhkar.length}`} aria-valuemin={0} aria-valuemax={adhkar.length} aria-valuenow={finished}><div style={{ transform: `scaleX(${adhkar.length ? finished / adhkar.length : 0})` }} /></div>
         {adhkar.map((d) => {
           const done = p.counts[d.id] ?? 0;
           const left = remainingCount(done, d.count);
@@ -60,7 +60,7 @@ export function AdhkarSection(p: Props) {
               <div className="dhikr-head"><h3>{d.title}</h3>{left === 0 && <span className="done-badge">✓ اكتمل</span>}</div>
               <p>{d.text}</p>
               {d.src && <small className="src">{d.src}</small>}
-              <div className="dhikr-progress" aria-hidden="true"><div style={{ width: `${Math.min(100, (done / d.count) * 100)}%` }} /></div>
+              <div className="dhikr-progress" aria-hidden="true"><div style={{ transform: `scaleX(${Math.min(1, done / d.count)})` }} /></div>
               <div className="dhikr-row" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, marginTop: 14 }}>
                 <span style={{ fontSize: 14, opacity: 0.9 }}>المتبقي: {left} / {d.count}</span>
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>

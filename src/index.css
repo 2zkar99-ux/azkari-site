@@ -170,7 +170,7 @@ body::after{content:"";position:fixed;top:50%;left:50%;width:min(78vw,440px);hei
 .wird-count{margin:10px 0 0;opacity:.92;font-size:.92rem}
 .wird-done{font-size:1.2rem;font-weight:800;color:#f2d67a}
 .wird-progress{height:10px;margin:14px 0 4px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
-.wird-progress div{height:100%;background:linear-gradient(90deg,#33b98b,#f2d67a);transition:width .4s}
+.wird-progress div{height:100%;width:100%;transform-origin:right;background:linear-gradient(90deg,#33b98b,#f2d67a);transition:transform .4s}
 .wird-meta{margin:0;font-size:.88rem;opacity:.9}
 .wird-options{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-weight:700}
 .wird-options button{min-width:42px;padding:6px 10px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.1);color:#f4eedc;font-weight:800}
@@ -197,7 +197,7 @@ body::after{content:"";position:fixed;top:50%;left:50%;width:min(78vw,440px);hei
 .done-badge{flex:none;padding:4px 14px;border-radius:999px;background:linear-gradient(180deg,#f2d67a,#d9a93b);color:#17382e;font-weight:800;font-size:.9rem;box-shadow:0 4px 12px rgba(201,162,39,.45)}
 .dhikr-card.done{opacity:1;border:2px solid var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 26px rgba(201,162,39,.22)}
 .dhikr-progress{height:10px;margin-top:4px;border-radius:99px;background:var(--soft);overflow:hidden}
-.dhikr-progress div{height:100%;border-radius:99px;background:linear-gradient(90deg,#33b98b,#f2d67a);transition:width .35s}
+.dhikr-progress div{height:100%;width:100%;transform-origin:right;border-radius:99px;background:linear-gradient(90deg,#33b98b,#f2d67a);transition:transform .35s}
 .font-btn{min-height:44px;padding:8px 18px;border:2px solid var(--gold);border-radius:999px;background:var(--card);color:var(--ink);font-weight:800}
 .dhikr-row button,.seg button,.tabs button,.mushaf-nav button,.surah-page>button{min-height:44px}
 .bottom-nav{display:none}
@@ -217,7 +217,7 @@ body::after{content:"";position:fixed;top:50%;left:50%;width:min(78vw,440px);hei
   .bn-dot{width:6px;height:6px;border-radius:50%;background:transparent}
   .bn-item.active .bn-dot{background:#f2d67a;box-shadow:0 0 8px #f2d67a}
 }
-@media (prefers-reduced-motion:reduce){.bn-medal,.dhikr-progress div{transition:none}}
+@media (prefers-reduced-motion:reduce){.bn-medal,.dhikr-progress div,.wird-progress div{transition:none}}
 
 /* أيقونات متحركة فاخرة — المختارة فقط تتحرك، والباقي ثابت (2026-12-18) */
 @keyframes az-selected-float{
@@ -265,7 +265,7 @@ body::after{content:"";position:fixed;top:50%;left:50%;width:min(78vw,440px);hei
 
 /* تلميع + SEO (2026-12-22): شريط تقدم اليوم + حد ذهبي للبطاقة الحالية + تباين صلاة أقوى */
 .today-progress{height:6px;margin:0 0 14px;border-radius:99px;background:var(--soft);overflow:hidden}
-.today-progress div{height:100%;border-radius:99px;background:linear-gradient(90deg,#d9a93b,#f2d67a);transition:width .35s}
+.today-progress div{height:100%;width:100%;transform-origin:right;border-radius:99px;background:linear-gradient(90deg,#d9a93b,#f2d67a);transition:transform .35s}
 .dhikr-card.current{border:1px solid var(--gold);box-shadow:0 6px 18px rgba(201,162,39,.14)}
 .dhikr-card.current h3{font-size:1.15rem}
 .header p{background:rgba(3,24,17,.72);border-color:rgba(242,214,122,.55)}

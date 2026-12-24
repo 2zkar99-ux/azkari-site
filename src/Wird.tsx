@@ -80,7 +80,7 @@ export function Wird({ onRead }: { onRead: (page: number) => void }) {
             {doneToday && end >= TOTAL && <p className="wird-done">🎉 تقبل الله، أكملت الختمة اليوم</p>}
           </>
         )}
-        <div className="wird-progress"><div style={{ width: `${Math.min(100, ((Math.min(s.page, TOTAL + 1) - 1) / TOTAL) * 100)}%` }} /></div>
+        <div className="wird-progress"><div style={{ transform: `scaleX(${Math.min(1, (Math.min(s.page, TOTAL + 1) - 1) / TOTAL)})` }} /></div>
         <p className="wird-meta">☁️ تقدمك محفوظ في حسابك · تقدم الختمة: {Math.min(s.page - 1, TOTAL)} من {TOTAL} صفحة</p>
         <div className="wird-options">
           <span>صفحات يومياً:</span>
