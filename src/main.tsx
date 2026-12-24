@@ -6,6 +6,7 @@ import App from './App';
 import './index.css';
 import './auth/mountAuth';
 import './legal/mountLegal';
+import { initMetrics } from './lib/metrics';
 
 const _today = new Date().toDateString();
 if (localStorage.getItem("azkari_day") !== _today) {
@@ -29,5 +30,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
 }
+
+initMetrics();
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode><><App/><SocialLinks/><InstallPrompt/></></React.StrictMode>);

@@ -18,3 +18,6 @@ src/*-backup
 src/*.before-*
 font-check.mjs
 public/colr-test.html
+
+# صور OG المولّدة من .b64 قبل البناء
+public/og/*.png
