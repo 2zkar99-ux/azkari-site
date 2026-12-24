@@ -3,7 +3,7 @@ export default function SocialLinks() {
     <>
       <section className="telegram-card" dir="rtl" aria-label="أذكاري على تيليجرام">
         <h2>أذكاري على تيليجرام</h2>
-        <p>ذكّرك البوت كل صباح ومساء، وتابع الأذكار والآيات في القناة</p>
+        <p>بوت أذكاري يذكّرك كل صباح ومساء، وتابع الأذكار والآيات في القناة</p>
         <a className="telegram-card-btn telegram-card-btn-primary" href="https://t.me/Azkary77bot" target="_blank" rel="noreferrer">
           ابدأ بوت أذكاري <span dir="ltr">@Azkary77bot</span>
         </a>
