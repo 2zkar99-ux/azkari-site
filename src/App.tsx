@@ -31,7 +31,6 @@ export default function App() {
   const [tab, setTab] = useState<TabKey>(initialTab);
   const [dhikrType, setDhikrType] = useState<DhikrType>(initialDhikrType);
   const [counts, setCounts] = useState<Record<string, number>>(() => loadState().counts ?? {});
-  const [tasbeeh, setTasbeeh] = useState(() => loadState().tasbeeh ?? 0);
   const [alarmEnabled, setAlarmEnabled] = useState(() => loadState().alarmEnabled ?? false);
   const [adhkarReminders, setAdhkarReminders] = useState(() => loadState().adhkarReminders ?? false);
   const [selectedSurahId, setSelectedSurahId] = useState<number | null>(null);
@@ -53,8 +52,8 @@ export default function App() {
 
   // حفظ الحالة المحلية عند أي تغيير
   useEffect(() => {
-    saveState({ counts, tasbeeh, alarmEnabled, adhkarReminders });
-  }, [counts, tasbeeh, alarmEnabled, adhkarReminders]);
+    saveState({ counts, alarmEnabled, adhkarReminders });
+  }, [counts, alarmEnabled, adhkarReminders]);
 
   return (
     <div className="app" dir="rtl" style={{ ['--dhikr-scale' as any]: fontScale }}>
