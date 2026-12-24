@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { PageHero } from '../components/PageHero';
 import { DUAS } from '../data';
 import { copyText, shareItem } from '../lib/share';
+import { shareCardImage } from '../lib/shareCard';
 
 // بحث الأدعية يعيش في App كما كان، فيبقى عند تبديل التبويبات.
 export function DuasSection({ setBanner, duaSearch, setDuaSearch }: { setBanner: (msg: string) => void; duaSearch: string; setDuaSearch: Dispatch<SetStateAction<string>> }) {
@@ -14,7 +15,7 @@ export function DuasSection({ setBanner, duaSearch, setDuaSearch }: { setBanner:
           <h3>{d.title}</h3>
           <p>{d.text}</p>
           {d.src && <small className="src">{d.src}</small>}
-          <div className="dhikr-row"><button onClick={() => copyText(d.text, setBanner)}>نسخ</button><button onClick={() => shareItem(d.title, `${d.title}\n${d.text}${d.src ? `\n— ${d.src}` : ''}`, setBanner)}>📤 مشاركة</button></div>
+          <div className="dhikr-row"><button onClick={() => copyText(d.text, setBanner)}>نسخ</button><button onClick={() => shareItem(d.title, `${d.title}\n${d.text}${d.src ? `\n— ${d.src}` : ''}`, setBanner)}>📤 مشاركة</button><button onClick={() => shareCardImage({ title: d.title, text: d.text, note: d.src }, setBanner)}>🖼️ صورة</button></div>
         </div>
       ))}
     </main>
