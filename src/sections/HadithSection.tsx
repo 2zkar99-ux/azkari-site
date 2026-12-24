@@ -1,6 +1,7 @@
 import { PageHero } from '../components/PageHero';
 import { HADITHS } from '../data';
 import { copyText, shareItem } from '../lib/share';
+import { shareCardImage } from '../lib/shareCard';
 
 export function HadithSection({ setBanner }: { setBanner: (msg: string) => void }) {
   // حديث اليوم: يتغير كل يوم بالتناوب على القائمة
@@ -14,7 +15,7 @@ export function HadithSection({ setBanner }: { setBanner: (msg: string) => void 
           {today && <h3>حديث اليوم</h3>}
           <p>{h.text}</p>
           <small className="src">{h.narrator} — {h.src}</small>
-          <div className="dhikr-row"><button onClick={() => copyText(`${h.text}\n— ${h.narrator}، ${h.src}`, setBanner)}>نسخ</button><button onClick={() => shareItem('حديث', `${h.text}\n— ${h.narrator}، ${h.src}`, setBanner)}>📤 مشاركة</button></div>
+          <div className="dhikr-row"><button onClick={() => copyText(`${h.text}\n— ${h.narrator}، ${h.src}`, setBanner)}>نسخ</button><button onClick={() => shareItem('حديث', `${h.text}\n— ${h.narrator}، ${h.src}`, setBanner)}>📤 مشاركة</button><button onClick={() => shareCardImage({ title: 'حديث', text: h.text, note: `${h.narrator} — ${h.src}` }, setBanner)}>🖼️ صورة</button></div>
         </div>
       ))}
     </main>

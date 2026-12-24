@@ -5,6 +5,7 @@ import { beadBtn } from '../components/beadButton';
 import { DHIKR_AUDIO, EVENING_ADHKAR, MORNING_ADHKAR, PRAYER_ADHKAR, SLEEP_ADHKAR } from '../data';
 import { incrementCount, remainingCount } from '../lib/logic';
 import { shareItem } from '../lib/share';
+import { shareCardImage } from '../lib/shareCard';
 
 type Props = {
   dhikrType: DhikrType;
@@ -80,6 +81,12 @@ export function AdhkarSection(p: Props) {
                     onClick={() => shareItem(d.title, `${d.title}\n${d.text}${d.count > 1 ? `\nيُقال ${d.count} مرات` : ''}${d.src ? `\n— ${d.src}` : ''}`, p.setBanner)}
                   >
                     📤 مشاركة
+                  </button>
+                  <button
+                    style={{ minHeight: 44, padding: '10px 20px', borderRadius: '999px', background: 'transparent', color: '#14532D', border: '2px solid #C9A227', fontSize: 15, fontWeight: 'bold', cursor: 'pointer' }}
+                    onClick={() => shareCardImage({ title: d.title, text: d.text, note: [d.count > 1 ? `يُقال ${d.count} مرات` : '', d.src ?? ''].filter(Boolean).join(' — ') || undefined }, p.setBanner)}
+                  >
+                    🖼️ صورة
                   </button>
                 </div>
               </div>
