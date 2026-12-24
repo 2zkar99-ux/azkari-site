@@ -3,7 +3,10 @@ export type TabKey = 'adhkar' | 'duas' | 'hadith' | 'tasbeeh' | 'quran' | 'praye
 export type DhikrType = 'morning' | 'evening' | 'sleep' | 'prayer';
 
 export function initialTab(): TabKey {
-  const q = new URLSearchParams(location.search).get('tab');
+  const params = new URLSearchParams(location.search);
+  // رابط دعوة الختمة الجماعية يفتح المصحف مباشرة ولو بلا tab.
+  if (/^[a-z0-9]{8}$/.test(params.get('khatma') ?? '')) return 'quran';
+  const q = params.get('tab');
   return q === 'duas' || q === 'hadith' || q === 'tasbeeh' || q === 'quran' || q === 'prayer' ? q : 'adhkar';
 }
 

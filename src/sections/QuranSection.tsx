@@ -1,6 +1,7 @@
 import { useMemo, type Dispatch, type SetStateAction } from 'react';
 import { SURAH_START_PAGES } from '../MushafPages';
 import { Wird } from '../Wird';
+import { GroupKhatma } from '../GroupKhatma';
 import { PageHero } from '../components/PageHero';
 import { SurahPage } from '../components/SurahPage';
 import { QURAN_STATS, SURAH_NAMES } from '../lib/quran';
@@ -43,6 +44,7 @@ export function QuranSection({ selectedSurahId, setSelectedSurahId, wirdPage, se
       ) : (
         <>
           <Wird onRead={(page) => { const id = SURAH_START_PAGES.reduce((acc, p, i) => (p <= page ? i + 1 : acc), 1); setWirdPage(page); loadAyahs(id); }} />
+          <GroupKhatma />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
