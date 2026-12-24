@@ -50,14 +50,19 @@ export default function InstallPrompt() {
     if (c.outcome === "accepted") setShow(false); else dismiss();
   };
   return (
-    <div style={{ position: "fixed", bottom: 112, left: 12, right: 12, zIndex: 9998, background: "linear-gradient(180deg,#1d8563,#0b3d2e)", border: "1px solid #c9a227", borderRadius: 16, padding: "10px 14px", direction: "rtl", boxShadow: "0 8px 24px rgba(0,0,0,.45)" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ color: "#fff", fontWeight: "bold", flex: 1 }}>تقبّل الله 🌿 ثبّت أذكاري على جوالك ليذكّرك كل صباح ومساء 📱</span>
-        <button onClick={install} style={{ background: "#c9a227", color: "#0b3d2e", border: "none", borderRadius: 20, padding: "7px 16px", fontWeight: "bold", cursor: "pointer" }}>تثبيت</button>
-        <button onClick={dismiss} aria-label="إغلاق" style={{ background: "transparent", color: "#fff", border: "none", fontSize: 18, cursor: "pointer" }}>✕</button>
+    <div style={{ position: "fixed", bottom: 112, left: 12, right: 12, zIndex: 9998, direction: "rtl" }}>
+      <div style={{ background: "linear-gradient(180deg,#1d8563,#0b3d2e)", border: "1px solid #c9a227", borderRadius: 16, padding: "10px 14px", boxShadow: "0 8px 24px rgba(0,0,0,.45)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ color: "#fff", fontWeight: "bold", flex: 1, lineHeight: 1.9 }}>تقبّل الله 🌿</span>
+          <button onClick={install} style={{ background: "#c9a227", color: "#0b3d2e", border: "none", borderRadius: 20, padding: "7px 16px", fontWeight: "bold", cursor: "pointer" }}>تثبيت</button>
+          <button onClick={dismiss} aria-label="إغلاق" style={{ background: "transparent", color: "#fff", border: "none", fontSize: 18, cursor: "pointer" }}>✕</button>
+        </div>
       </div>
+      <p style={{ color: "#fff", fontWeight: "bold", textAlign: "center", margin: "8px 4px 0", lineHeight: 1.9, textShadow: "0 1px 6px rgba(0,0,0,.6)" }}>
+        ثبّت أذكاري على جوالك ليذكّرك كل صباح ومساء 📱
+      </p>
       {help && (
-        <p style={{ color: "#fff", margin: "8px 0 0", fontSize: 14, lineHeight: 1.7 }}>
+        <p style={{ color: "#fff", margin: "8px 4px 0", fontSize: 14, lineHeight: 1.9, textAlign: "center", textShadow: "0 1px 6px rgba(0,0,0,.6)" }}>
           اضغط قائمة المتصفح ⋮ في الأعلى ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».
         </p>
       )}
