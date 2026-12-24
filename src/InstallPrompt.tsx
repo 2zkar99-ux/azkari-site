@@ -21,7 +21,9 @@ export default function InstallPrompt() {
 
   useEffect(() => {
     if (standalone() || recentlyDismissed()) return;
-    setShow(true);
+    // لا يظهر عند الدخول: يظهر بعد إكمال الأذكار فقط (لحظة الرضا).
+    const complete = () => { if (!standalone() && !recentlyDismissed()) setShow(true); };
+    window.addEventListener("azkari-adhkar-complete", complete);
     const w = window as unknown as { __azkariInstallPrompt?: BIPEvent };
     if (w.__azkariInstallPrompt) setEvt(w.__azkariInstallPrompt);
     const on = (e: Event) => { e.preventDefault(); setEvt(e as BIPEvent); };
@@ -31,6 +33,7 @@ export default function InstallPrompt() {
     window.addEventListener("azkari-install-ready", ready);
     window.addEventListener("appinstalled", installed);
     return () => {
+      window.removeEventListener("azkari-adhkar-complete", complete);
       window.removeEventListener("beforeinstallprompt", on);
       window.removeEventListener("azkari-install-ready", ready);
       window.removeEventListener("appinstalled", installed);
@@ -49,7 +52,7 @@ export default function InstallPrompt() {
   return (
     <div style={{ position: "fixed", bottom: 112, left: 12, right: 12, zIndex: 9998, background: "linear-gradient(180deg,#1d8563,#0b3d2e)", border: "1px solid #c9a227", borderRadius: 16, padding: "10px 14px", direction: "rtl", boxShadow: "0 8px 24px rgba(0,0,0,.45)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ color: "#fff", fontWeight: "bold", flex: 1 }}>ثبّت تطبيق أذكاري على جوالك 📱</span>
+        <span style={{ color: "#fff", fontWeight: "bold", flex: 1 }}>تقبّل الله 🌿 ثبّت أذكاري على جوالك ليذكّرك كل صباح ومساء 📱</span>
         <button onClick={install} style={{ background: "#c9a227", color: "#0b3d2e", border: "none", borderRadius: 20, padding: "7px 16px", fontWeight: "bold", cursor: "pointer" }}>تثبيت</button>
         <button onClick={dismiss} aria-label="إغلاق" style={{ background: "transparent", color: "#fff", border: "none", fontSize: 18, cursor: "pointer" }}>✕</button>
       </div>
