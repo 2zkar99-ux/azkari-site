@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { DhikrType } from '../app/types';
 import { PageHero } from '../components/PageHero';
@@ -30,6 +31,12 @@ export function AdhkarSection(p: Props) {
   const adhkar = LISTS[p.dhikrType];
   const finished = adhkar.filter((d) => (p.counts[d.id] ?? 0) >= d.count).length;
   const currentId = adhkar.find((d) => (p.counts[d.id] ?? 0) < d.count)?.id;
+  const wasComplete = useRef(finished >= adhkar.length && adhkar.length > 0);
+  useEffect(() => {
+    const complete = adhkar.length > 0 && finished >= adhkar.length;
+    if (complete && !wasComplete.current) window.dispatchEvent(new Event('azkari-adhkar-complete'));
+    wasComplete.current = complete;
+  }, [finished, adhkar.length, p.dhikrType]);
   return (
     <>
       <main>
