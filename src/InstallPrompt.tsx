@@ -32,7 +32,29 @@ export default function InstallPrompt() {
     window.addEventListener("beforeinstallprompt", on);
     window.addEventListener("azkari-install-ready", ready);
     window.addEventListener("appinstalled", installed);
-    const cut = "polygon(24px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 24px)";
+    return () => {
+      window.removeEventListener("azkari-adhkar-complete", complete);
+      window.removeEventListener("beforeinstallprompt", on);
+      window.removeEventListener("azkari-install-ready", ready);
+      window.removeEventListener("appinstalled", installed);
+    };
+  }, []);
+
+  const dismiss = () => {
+    localStorage.setItem(KEY, String(Date.now()));
+    setShow(false);
+  };
+
+  const install = async () => {
+    if (!evt) { setHelp(true); return; }
+    await evt.prompt();
+    const choice = await evt.userChoice;
+    if (choice.outcome === "accepted") setShow(false);
+    else setHelp(true);
+  };
+
+  if (!show) return null;
+  const cut = "polygon(24px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 24px)";
   return (
     <div style={{ position: "fixed", bottom: "calc(104px + env(safe-area-inset-bottom))", left: 12, right: 12, zIndex: 9998, direction: "rtl", maxWidth: 520, marginInline: "auto", fontFamily: "'Cairo', sans-serif" }}>
       <style>{`@keyframes azkari-install-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){.azkari-install{animation:none!important}}`}</style>
