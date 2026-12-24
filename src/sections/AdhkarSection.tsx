@@ -4,7 +4,6 @@ import { PageHero } from '../components/PageHero';
 import { beadBtn } from '../components/beadButton';
 import { DHIKR_AUDIO, EVENING_ADHKAR, MORNING_ADHKAR, PRAYER_ADHKAR, SLEEP_ADHKAR } from '../data';
 import { incrementCount, remainingCount } from '../lib/logic';
-import { surahText } from '../lib/quran';
 import { shareItem } from '../lib/share';
 
 type Props = {
@@ -59,7 +58,7 @@ export function AdhkarSection(p: Props) {
           return (
             <div key={d.id} className={left === 0 ? 'dhikr-card done' : d.id === currentId ? 'dhikr-card current' : 'dhikr-card'}>
               <div className="dhikr-head"><h3>{d.title}</h3>{left === 0 && <span className="done-badge">✓ اكتمل</span>}</div>
-              <p>{d.surah ? surahText(d.surah) : d.text}</p>
+              <p>{d.text}</p>
               {d.src && <small className="src">{d.src}</small>}
               <div className="dhikr-progress" aria-hidden="true"><div style={{ width: `${Math.min(100, (done / d.count) * 100)}%` }} /></div>
               <div className="dhikr-row" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, marginTop: 14 }}>
@@ -78,7 +77,7 @@ export function AdhkarSection(p: Props) {
                   )}
                   <button
                     style={{ minHeight: 44, padding: '10px 20px', borderRadius: '999px', background: '#14532D', color: 'white', border: '2px solid #C9A227', fontSize: 15, fontWeight: 'bold', cursor: 'pointer' }}
-                    onClick={() => shareItem(d.title, `${d.title}\n${d.surah ? surahText(d.surah) : d.text}${d.count > 1 ? `\nيُقال ${d.count} مرات` : ''}${d.src ? `\n— ${d.src}` : ''}`, p.setBanner)}
+                    onClick={() => shareItem(d.title, `${d.title}\n${d.text}${d.count > 1 ? `\nيُقال ${d.count} مرات` : ''}${d.src ? `\n— ${d.src}` : ''}`, p.setBanner)}
                   >
                     📤 مشاركة
                   </button>

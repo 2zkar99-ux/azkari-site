@@ -88,7 +88,7 @@ export function Wird({ onRead }: { onRead: (page: number) => void }) {
         </div>
         <div className="wird-options">
           <span>ابدأ من صفحة:</span>
-          <input inputMode="numeric" value={startInput} onChange={(e) => setStartInput(e.target.value.replace(/\D/g, ''))} placeholder={String(Math.min(s.page, TOTAL))} />
+          <input aria-label="ابدأ من صفحة" inputMode="numeric" value={startInput} onChange={(e) => setStartInput(e.target.value.replace(/\D/g, ''))} placeholder={String(Math.min(s.page, TOTAL))} />
           <button onClick={() => { const p = Number(startInput); if (p >= 1 && p <= TOTAL) { save({ ...s, page: p, today: undefined }); setStartInput(''); } }}>حفظ</button>
         </div>
       </div>
