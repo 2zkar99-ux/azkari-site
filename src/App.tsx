@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import Tasbeeh from './Tasbeeh';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { initialDhikrType, initialTab, type DhikrType, type TabKey } from './app/types';
 import { AppHeader } from './components/AppHeader';
 import { BottomNav } from './components/BottomNav';
@@ -14,10 +13,14 @@ import { usePrayerSchedule } from './hooks/usePrayerSchedule';
 import { useTheme } from './hooks/useTheme';
 import { loadState, saveState } from './lib/storage';
 import { AdhkarSection } from './sections/AdhkarSection';
-import { DuasSection } from './sections/DuasSection';
-import { HadithSection } from './sections/HadithSection';
-import { PrayerSection } from './sections/PrayerSection';
-import { QuranSection } from './sections/QuranSection';
+
+// الأقسام غير الافتراضية تُحمَّل عند فتحها فقط، فلا تدخل الحزمة الأولى
+// (قسم المصحف وحده يحمل حزمة القرآن كاملة).
+const Tasbeeh = lazy(() => import('./Tasbeeh'));
+const DuasSection = lazy(() => import('./sections/DuasSection').then((m) => ({ default: m.DuasSection })));
+const HadithSection = lazy(() => import('./sections/HadithSection').then((m) => ({ default: m.HadithSection })));
+const PrayerSection = lazy(() => import('./sections/PrayerSection').then((m) => ({ default: m.PrayerSection })));
+const QuranSection = lazy(() => import('./sections/QuranSection').then((m) => ({ default: m.QuranSection })));
 
 // App منسّق فقط: حالة مشتركة بين الأقسام وربطها بالـhooks.
 // المنطق في hooks/، والواجهة في sections/ وcomponents/، والمصادر في lib/.
@@ -71,6 +74,7 @@ export default function App() {
           setBanner={setBanner}
         />
       )}
+      <Suspense fallback={<p role="status" style={{ textAlign: 'center', padding: 24 }}>جارٍ التحميل…</p>}>
       {tab === 'tasbeeh' && <Tasbeeh />}
       {tab === 'quran' && (
         <QuranSection
@@ -88,6 +92,7 @@ export default function App() {
           playMakkahAdhan={() => adhan.playMakkahAdhan()} stopAdhan={adhan.stopAdhan}
         />
       )}
+      </Suspense>
 
       <BottomNav tab={tab} setTab={setTab} />
       <footer>أذكاري — الدوادمي</footer>

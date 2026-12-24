@@ -10,13 +10,6 @@ function rawAyahs(surahNumber: number): unknown[] {
   return data?.ayahs ?? data?.verses ?? [];
 }
 
-// نص سورة قصيرة من الحزمة نفسها (لأذكار الإخلاص والمعوذتين)
-export function surahText(surahNumber: number): string {
-  return rawAyahs(surahNumber)
-    .map((a: any, i: number) => `${typeof a === 'string' ? a : a.text ?? ''} ﴿${i + 1}﴾`)
-    .join(' ');
-}
-
 export function surahAyahs(surahNumber: number): Ayah[] {
   return rawAyahs(surahNumber).map((a: any, i: number) => ({
     numberInSurah: i + 1,
