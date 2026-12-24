@@ -23,7 +23,7 @@ type Props = {
 };
 
 const LISTS = { morning: MORNING_ADHKAR, evening: EVENING_ADHKAR, sleep: SLEEP_ADHKAR, prayer: PRAYER_ADHKAR };
-const HERO_ICON: Record<DhikrType, string> = { morning: 'sabah', evening: 'masaa', sleep: 'sleep', prayer: 'prayer' };
+const HERO_ICON: Record<DhikrType, string> = { morning: 'sabah', evening: 'masaa', sleep: 'sleep', prayer: 'meqat' };
 const HERO_TITLE: Record<DhikrType, string> = { morning: 'أذكار الصباح', evening: 'أذكار المساء', sleep: 'أذكار النوم', prayer: 'أذكار الصلاة' };
 
 export function AdhkarSection(p: Props) {
