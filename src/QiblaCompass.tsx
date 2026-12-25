@@ -94,7 +94,7 @@ export default function QiblaCompass({ lat, lon, place }: { lat: number; lon: nu
       )}
 
       {state !== "on" ? (
-        <button onClick={enable} style={{ display: "block", width: "100%", marginTop: 16, padding: 13, borderRadius: 14, border: "none", background: "linear-gradient(180deg,#F0D67C,#C9A227)", color: "#06281E", fontWeight: 800, fontSize: 17, lineHeight: 1.8, cursor: "pointer" }}>
+        <button className="az-btn-gold" onClick={enable} style={{ display: "block", width: "100%", marginTop: 16, padding: 13, borderRadius: 14, border: "none", background: "linear-gradient(180deg,#F0D67C,#C9A227)", color: "#06281E", fontWeight: 800, fontSize: 17, lineHeight: 1.8, cursor: "pointer" }}>
           فعّل البوصلة الحيّة
         </button>
       ) : heading === null ? (
