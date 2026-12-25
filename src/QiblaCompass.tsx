@@ -46,13 +46,13 @@ export default function QiblaCompass({ lat, lon, place }: { lat: number; lon: nu
   const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
 
   return (
-    <section aria-label="اتجاه القبلة" style={{ margin: "0 auto 18px", padding: "22px 16px 18px", borderRadius: 24, textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", width: "100%", maxWidth: 560, boxSizing: "border-box", color: "#F8F3E1", background: "radial-gradient(circle at 50% 38%, #14532d 0%, #0B3D2E 55%, #052e22 100%)", border: "2px solid #D4AF37", boxShadow: "0 18px 40px rgba(0,0,0,.45), inset 0 0 0 6px rgba(212,175,55,.12)" }}>
+    <section aria-label="اتجاه القبلة" style={{ margin: "0 auto 18px", marginInline: "auto", padding: "22px 16px 18px", borderRadius: 24, textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", width: "100%", maxWidth: 560, boxSizing: "border-box", color: "#F8F3E1", background: "radial-gradient(circle at 50% 38%, #14532d 0%, #0B3D2E 55%, #052e22 100%)", border: "2px solid #D4AF37", boxShadow: "0 18px 40px rgba(0,0,0,.45), inset 0 0 0 6px rgba(212,175,55,.12)" }}>
       <div aria-hidden style={{ color: "#D4AF37", fontSize: 26, lineHeight: 1.4 }}>☾</div>
       <h2 style={{ margin: 0, fontFamily: "'Amiri',serif", fontSize: "2rem", lineHeight: 1.6, color: "#F6DE96" }}>اتجاه القبلة</h2>
       <p style={{ margin: "4px 0 0", fontSize: 16, lineHeight: 1.9 }}>بوصلة حيّة تدور مع جوالك</p>
       <p style={{ margin: 0, fontSize: 16, lineHeight: 1.9, color: "#CDE4D3" }}>حتى تستقيم الإبرة على الكعبة</p>
 
-      <svg viewBox="0 0 320 320" role="img" aria-label={`القبلة ${Math.round(bearing)} درجة ${directionName(bearing)} من ${place}`} style={{ width: "min(78vw,320px)", height: "auto", margin: "14px auto 4px", display: "block", filter: "drop-shadow(0 0 18px rgba(212,175,55,.35))" }}>
+      <div style={{ width: "100%", display: "flex", justifyContent: "center", alignItems: "center" }}><svg viewBox="0 0 320 320" role="img" aria-label={`القبلة ${Math.round(bearing)} درجة ${directionName(bearing)} من ${place}`} style={{ width: "min(78vw,320px)", height: "auto", margin: "14px 0 4px", display: "block", flex: "0 0 auto", filter: "drop-shadow(0 0 18px rgba(212,175,55,.35))" }}>
         <defs>
           <radialGradient id="qiblaDial" cx="50%" cy="42%"><stop offset="0%" stopColor="#0E4A35" /><stop offset="100%" stopColor="#052E22" /></radialGradient>
           <linearGradient id="qiblaNeedle" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stopColor="#B88C1C" /><stop offset="100%" stopColor="#FFE9A8" /></linearGradient>
@@ -83,9 +83,9 @@ export default function QiblaCompass({ lat, lon, place }: { lat: number; lon: nu
         </g>
         <circle cx="160" cy="160" r="17" fill="#0E4A35" stroke="#D4AF37" strokeWidth="3" />
         <circle cx="160" cy="160" r="5" fill="#F6DE96" />
-      </svg>
+      </svg></div>
 
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", alignSelf: "center", width: "100%", margin: "0 auto", padding: "6px 8px", borderRadius: 999, border: "1.5px solid #D4AF37", background: "rgba(0,0,0,.28)", fontSize: "clamp(13px, 3.9vw, 17px)", fontWeight: 800, lineHeight: 1.9, letterSpacing: "normal", color: "#F6DE96", whiteSpace: "nowrap", textAlign: "center", maxWidth: "100%", boxSizing: "border-box", overflow: "hidden" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", alignSelf: "center", width: "100%", margin: "0 auto", padding: "6px 8px", borderRadius: 999, border: "1.5px solid #D4AF37", background: "rgba(0,0,0,.28)", fontSize: "clamp(12px, 3.4vw, 16px)", fontWeight: 800, lineHeight: 1.9, letterSpacing: "normal", color: "#F6DE96", whiteSpace: "nowrap", textAlign: "center", maxWidth: "100%", boxSizing: "border-box", overflow: "hidden" }}>
         {Math.round(bearing)}° {directionName(bearing)} — من {place}
       </div>
 
