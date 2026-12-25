@@ -46,7 +46,7 @@ export default function QiblaCompass({ lat, lon, place }: { lat: number; lon: nu
   const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
 
   return (
-    <section aria-label="اتجاه القبلة" style={{ margin: "18px 0", padding: "22px 16px 18px", borderRadius: 24, textAlign: "center", color: "#F8F3E1", background: "radial-gradient(circle at 50% 38%, #14532d 0%, #0B3D2E 55%, #052e22 100%)", border: "2px solid #D4AF37", boxShadow: "0 18px 40px rgba(0,0,0,.45), inset 0 0 0 6px rgba(212,175,55,.12)" }}>
+    <section aria-label="اتجاه القبلة" style={{ margin: "0 auto 18px", padding: "22px 16px 18px", borderRadius: 24, textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", width: "100%", maxWidth: 560, boxSizing: "border-box", color: "#F8F3E1", background: "radial-gradient(circle at 50% 38%, #14532d 0%, #0B3D2E 55%, #052e22 100%)", border: "2px solid #D4AF37", boxShadow: "0 18px 40px rgba(0,0,0,.45), inset 0 0 0 6px rgba(212,175,55,.12)" }}>
       <div aria-hidden style={{ color: "#D4AF37", fontSize: 26, lineHeight: 1.4 }}>☾</div>
       <h2 style={{ margin: 0, fontFamily: "'Amiri',serif", fontSize: "2rem", lineHeight: 1.6, color: "#F6DE96" }}>اتجاه القبلة</h2>
       <p style={{ margin: "4px 0 0", fontSize: 16, lineHeight: 1.9 }}>بوصلة حيّة تدور مع جوالك</p>
@@ -85,7 +85,7 @@ export default function QiblaCompass({ lat, lon, place }: { lat: number; lon: nu
         <circle cx="160" cy="160" r="5" fill="#F6DE96" />
       </svg>
 
-      <div style={{ display: "inline-block", padding: "6px 22px", borderRadius: 999, border: "1.5px solid #D4AF37", background: "rgba(0,0,0,.28)", fontSize: 19, fontWeight: 800, lineHeight: 1.9, color: "#F6DE96" }}>
+      <div style={{ display: "block", margin: "0 auto", padding: "6px 18px", borderRadius: 999, border: "1.5px solid #D4AF37", background: "rgba(0,0,0,.28)", fontSize: "clamp(15px, 4.6vw, 19px)", fontWeight: 800, lineHeight: 1.9, color: "#F6DE96", whiteSpace: "nowrap", textAlign: "center", maxWidth: "100%", boxSizing: "border-box" }}>
         {Math.round(bearing)}° {directionName(bearing)} — من {place}
       </div>
 
