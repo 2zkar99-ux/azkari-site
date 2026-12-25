@@ -15,7 +15,7 @@ export function DuasSection({ setBanner, duaSearch, setDuaSearch }: { setBanner:
           <h3>{d.title}</h3>
           <p>{d.text}</p>
           {d.src && <small className="src">{d.src}</small>}
-          <div className="dhikr-row"><button onClick={() => copyText(d.text, setBanner)}>نسخ</button><button onClick={() => shareItem(d.title, `${d.title}\n${d.text}${d.src ? `\n— ${d.src}` : ''}`, setBanner)}>📤 مشاركة</button><button onClick={() => shareCardImage({ title: d.title, text: d.text, note: d.src }, setBanner)}>🖼️ صورة</button></div>
+          <div className="dhikr-row"><button onClick={() => copyText(d.text, setBanner)}>نسخ</button><button onClick={() => shareItem(d.title, `${d.title}\n${d.text}${d.src ? `\n— ${d.src}` : ''}`, setBanner)}>مشاركة</button><button onClick={() => shareCardImage({ title: d.title, text: d.text, note: d.src }, setBanner)}>صورة</button></div>
         </div>
       ))}
     </main>
