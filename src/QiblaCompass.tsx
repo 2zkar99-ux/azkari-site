@@ -85,7 +85,7 @@ export default function QiblaCompass({ lat, lon, place }: { lat: number; lon: nu
         <circle cx="160" cy="160" r="5" fill="#F6DE96" />
       </svg>
 
-      <div style={{ display: "block", margin: "0 auto", padding: "6px 18px", borderRadius: 999, border: "1.5px solid #D4AF37", background: "rgba(0,0,0,.28)", fontSize: "clamp(15px, 4.6vw, 19px)", fontWeight: 800, lineHeight: 1.9, color: "#F6DE96", whiteSpace: "nowrap", textAlign: "center", maxWidth: "100%", boxSizing: "border-box" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", alignSelf: "center", width: "100%", margin: "0 auto", padding: "6px 8px", borderRadius: 999, border: "1.5px solid #D4AF37", background: "rgba(0,0,0,.28)", fontSize: "clamp(13px, 3.9vw, 17px)", fontWeight: 800, lineHeight: 1.9, letterSpacing: "normal", color: "#F6DE96", whiteSpace: "nowrap", textAlign: "center", maxWidth: "100%", boxSizing: "border-box", overflow: "hidden" }}>
         {Math.round(bearing)}° {directionName(bearing)} — من {place}
       </div>
 
