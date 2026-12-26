@@ -1,0 +1,23 @@
+/* بطاقة ورد اليوم المدمجة 2026-12-26: صفوف نظيفة لا تلتف ولا تأخذ مساحة كبيرة */
+.wird-card{padding:14px 14px 12px}
+.wird-range{font-size:2.1rem;line-height:1.15}
+.wird-pages{margin-bottom:8px}
+.wird-card .wird-main{padding:11px;border-radius:14px;font-size:1.05rem;line-height:1.6}
+.wird-row{gap:7px;margin-top:7px}
+.wird-card .wird-row button{padding:9px 6px;border-radius:13px;line-height:1.6;min-height:44px}
+.wird-count{margin-top:7px;font-size:.86rem;line-height:1.7}
+.wird-progress{height:7px;margin:10px 0 3px}
+.wird-meta{font-size:.82rem;line-height:1.7}
+.wird-card .wird-options{display:grid;flex-wrap:nowrap;align-items:center;gap:6px;margin-top:8px;text-align:start}
+.wird-card .wird-options>span{white-space:nowrap;font-size:.9rem}
+.wird-card .wird-perday{grid-template-columns:auto repeat(5,minmax(0,1fr))}
+.wird-card .wird-start{grid-template-columns:auto minmax(0,1fr) auto}
+.wird-card .wird-options button{min-width:0;min-height:40px;padding:6px 4px;border-radius:12px;line-height:1.5}
+.wird-card .wird-start button{padding:6px 20px}
+.wird-card .wird-options input{width:auto;min-width:0;min-height:40px;padding:6px 10px;border-radius:12px;font:inherit;font-weight:800}
+.wird-stats{gap:7px;margin-top:7px}
+.wird-stats div{padding:8px 4px;border-radius:14px}
+.wird-stats b{font-size:1.1rem;line-height:1.5}
+.wird-week{margin-top:7px;padding:9px 12px;border-radius:14px}
+.wird-week p{margin-bottom:5px}
+.wird-week i{width:30px;height:30px}

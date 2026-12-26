@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
+import './wird.css';
 import { WIRD_TOTAL as TOTAL, parseWird, shiftDate, wirdStreak, type WirdState } from './lib/logic';
 
 // الورد اليومي الشخصي: تقدم عبر 604 صفحات، سلسلة أيام، وأسبوع — بدون حساب
@@ -82,11 +83,11 @@ export function Wird({ onRead }: { onRead: (page: number) => void }) {
         )}
         <div className="wird-progress"><div style={{ transform: `scaleX(${Math.min(1, (Math.min(s.page, TOTAL + 1) - 1) / TOTAL)})` }} /></div>
         <p className="wird-meta">☁️ تقدمك محفوظ في حسابك · تقدم الختمة: {Math.min(s.page - 1, TOTAL)} من {TOTAL} صفحة</p>
-        <div className="wird-options">
+        <div className="wird-options wird-perday">
           <span>صفحات يومياً:</span>
           {[1, 2, 5, 10, 20].map((n) => <button key={n} className={s.perDay === n ? 'active' : ''} onClick={() => save({ ...s, perDay: n })}>{n}</button>)}
         </div>
-        <div className="wird-options">
+        <div className="wird-options wird-start">
           <span>ابدأ من صفحة:</span>
           <input aria-label="ابدأ من صفحة" inputMode="numeric" value={startInput} onChange={(e) => setStartInput(e.target.value.replace(/\D/g, ''))} placeholder={String(Math.min(s.page, TOTAL))} />
           <button onClick={() => { const p = Number(startInput); if (p >= 1 && p <= TOTAL) { save({ ...s, page: p, today: undefined }); setStartInput(''); } }}>حفظ</button>
