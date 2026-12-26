@@ -32,7 +32,7 @@ export function QuranSection({ selectedSurahId, setSelectedSurahId, wirdPage, se
 
   return (
     <main>
-      {!selectedSurahId && <PageHero icon="ayat" title="المصحف" sub="وردك اليومي و114 سورة" />}
+      {!selectedSurahId && <PageHero icon="ayat" title="المصحف" />}
       {selectedSurahId ? (
         <SurahPage key={selectedSurahId} id={selectedSurahId} initialPage={wirdPage} onNavigate={(id, page) => { setWirdPage(page); loadAyahs(id); }} />
       ) : (
