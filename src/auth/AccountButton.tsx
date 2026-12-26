@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { OPEN_EVENT } from './AuthModal';
+import { STR, type Lang } from '../lib/i18n';
 
 // بقايا نظام الدخول المحلي القديم كانت تحفظ كلمات المرور نصاً في المتصفح؛ نمسحها عند كل زيارة
 for (const k of ['azkari_users', 'azkari_current', 'azkari_current_user']) {
@@ -8,7 +9,7 @@ for (const k of ['azkari_users', 'azkari_current', 'azkari_current_user']) {
 }
 
 // زر الدخول في الترويسة (بتصميمه الأصلي): «دخول» ثم «حسابي» بعد تسجيل الدخول، ويفتح نافذة الحساب
-export default function AccountButton() {
+export default function AccountButton({ lang = 'ar' }: { lang?: Lang }) {
   const [loggedIn, setLoggedIn] = useState(false);
 
   useEffect(() => {
@@ -23,9 +24,9 @@ export default function AccountButton() {
       type="button"
       data-account-btn="1"
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
-      style={{ position: 'absolute', top: 12, left: 16, padding: '8px 18px', minHeight: 44, minWidth: 44, borderRadius: 12, background: '#0B5A3A', color: '#fff', border: '2px solid #C9A227' }}
+      className="account-btn"
     >
-      {loggedIn ? 'حسابي' : 'دخول'}
+      {loggedIn ? STR[lang].account : STR[lang].login}
     </button>
   );
 }
