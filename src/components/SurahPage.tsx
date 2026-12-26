@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { AyahsView } from '../AyahsView';
 import { MushafPages } from '../MushafPages';
 import QuranAudio from '../QuranAudio';
 import { SURAH_NAMES, surahAyahs, type Ayah } from '../lib/quran';
@@ -7,6 +6,8 @@ import { SURAH_NAMES, surahAyahs, type Ayah } from '../lib/quran';
 export function SurahPage({ id, onBack, initialPage }: { id: number; onBack: () => void; initialPage?: number }) {
   const [ayahs, setAyahs] = useState<Ayah[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentAyah, setCurrentAyah] = useState<number | null>(null);
+  const [seekAyah, setSeekAyah] = useState<{ ayah: number; nonce: number } | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -24,9 +25,18 @@ export function SurahPage({ id, onBack, initialPage }: { id: number; onBack: () 
         <h2>{SURAH_NAMES[id] ?? `سورة ${id}`}</h2>
         <span>{ayahs.length} آية</span>
       </div>
-      <QuranAudio surahId={id} />
-      <MushafPages id={id} initialPage={initialPage} />
-      <AyahsView id={id} ayahs={ayahs} />
+      <QuranAudio
+        surahId={id}
+        ayahCount={ayahs.length}
+        onAyahChange={setCurrentAyah}
+        seekAyah={seekAyah}
+      />
+      <MushafPages
+        id={id}
+        initialPage={initialPage}
+        currentAyah={currentAyah}
+        onAyahClick={(ayah) => setSeekAyah({ ayah, nonce: Date.now() })}
+      />
     </div>
   );
 }

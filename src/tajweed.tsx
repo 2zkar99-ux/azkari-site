@@ -38,7 +38,7 @@ const LEGEND: { c: string; n: string }[] = [
   { c: '#A1A1A1', n: 'إدغام متجانسين ومتقاربين' },
 ];
 
-export type TjAyah = { text: string; numberInSurah: number; surah?: { name?: string } };
+export type TjAyah = { text: string; numberInSurah: number; surah?: { name?: string; number?: number } };
 
 const API = 'https://api.alquran.cloud/v1';
 const pageCache = new Map<number, Promise<TjAyah[]>>();
