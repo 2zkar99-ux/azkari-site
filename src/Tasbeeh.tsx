@@ -12,7 +12,7 @@ export default function Tasbeeh() {
   const done = n >= g;
 
   return (
-    <div style={{ padding: "8px 16px 110px", direction: "rtl", textAlign: "center", background: "var(--tasbeeh-bg)", borderRadius: 24, color: "var(--ink)" }}>
+    <div style={{ maxWidth: 400, margin: "0 auto", padding: "10px 16px 104px", direction: "rtl", textAlign: "center", background: "var(--tasbeeh-bg)", border: "1px solid rgba(201,162,39,.55)", borderRadius: 28, boxShadow: "0 18px 44px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.14)", color: "var(--ink)" }}>
       <style>{`
         @keyframes tasbeeh-pop { 0% { transform: scale(1.14); } 100% { transform: scale(1); } }
         .tasbeeh-count-num { animation: tasbeeh-pop .18s ease-out; }
@@ -29,7 +29,7 @@ export default function Tasbeeh() {
         style={{
           display: "block", margin: "4px auto 0", padding: 0, border: 0,
           background: "transparent", cursor: "pointer",
-          width: "min(92vw, 340px)",
+          width: "min(80vw, 308px)",
         }}
       >
         <svg viewBox="0 0 340 402" width="100%" role="img" aria-label={`العدد ${n} من الهدف ${g}`}>
@@ -121,41 +121,42 @@ export default function Tasbeeh() {
         </svg>
       </button>
 
-      <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 2 }}>
-        <button
-          onClick={() => setN(0)}
-          style={{
-            width: 104, height: 104, borderRadius: "50%",
-            background: "#1E4A3A", color: "#fff",
-            border: "2px solid #C9A227", fontSize: 21, cursor: "pointer",
-          }}
-        >
-          تصفير
-        </button>
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "stretch", gap: 10, maxWidth: 308, margin: "4px auto 0" }}>
         <button
           onClick={() => setN(n + 1)}
           style={{
-            width: 128, height: 128, borderRadius: "50%",
-            background: "radial-gradient(circle at 35% 30%, #12805C, #0B5A3A 70%)",
-            color: "#fff", border: "3px solid #F5D67A",
-            boxShadow: "0 6px 22px rgba(46,196,166,.35)",
-            fontSize: 30, fontWeight: 800, cursor: "pointer",
+            flex: 1, height: 62, borderRadius: 999,
+            background: "linear-gradient(160deg,#F7E08A,#D9A92C 55%,#B8860B)",
+            color: "#123524", border: "1px solid #F5D67A",
+            boxShadow: "0 10px 26px rgba(217,169,44,.35), inset 0 1px 0 rgba(255,255,255,.65)",
+            fontSize: 26, fontWeight: 800, cursor: "pointer",
           }}
         >
           سبّح
         </button>
+        <button
+          onClick={() => setN(0)}
+          style={{
+            width: 104, height: 62, borderRadius: 999,
+            background: "rgba(11,61,46,.35)", color: "var(--ink)",
+            border: "1px solid rgba(201,162,39,.75)", backdropFilter: "blur(8px)",
+            fontSize: 18, fontWeight: 700, cursor: "pointer",
+          }}
+        >
+          تصفير
+        </button>
       </div>
 
-      <div style={{ display: "flex", justifyContent: "center", gap: 10, marginTop: 18, flexWrap: "wrap" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8, maxWidth: 308, margin: "12px auto 0" }}>
         {[33, 100, 500, 1000].map((x) => (
           <button
             key={x}
             onClick={() => { setG(x); setN(0); }}
             style={{
-              padding: "12px 20px", borderRadius: 14,
-              background: g === x ? "#2EC4A6" : "#1E3A30",
-              color: "#fff", border: "1px solid #C9A227",
-              fontSize: 18, fontWeight: g === x ? 800 : 400, cursor: "pointer",
+              height: 48, padding: 0, borderRadius: 14,
+              background: g === x ? "linear-gradient(160deg,#F7E08A,#D9A92C)" : "rgba(11,61,46,.35)",
+              color: g === x ? "#123524" : "var(--ink)", border: "1px solid rgba(201,162,39,.75)",
+              fontSize: 17, fontWeight: g === x ? 800 : 600, cursor: "pointer",
             }}
           >
             {x}
