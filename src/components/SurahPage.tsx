@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MushafPages } from '../MushafPages';
 import QuranAudio from '../QuranAudio';
 import { SURAH_NAMES, surahAyahs, type Ayah } from '../lib/quran';
@@ -8,6 +8,42 @@ export function SurahPage({ id, onBack, initialPage }: { id: number; onBack: () 
   const [loading, setLoading] = useState(true);
   const [currentAyah, setCurrentAyah] = useState<number | null>(null);
   const [seekAyah, setSeekAyah] = useState<{ ayah: number; nonce: number } | null>(null);
+  const [full, setFull] = useState(false);
+  const [fallback, setFallback] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  // التكبير يشمل صفحة المصحف وأزرار الصوت فقط؛ بقية العناصر تُخفى بـ CSS في وضع ملء الشاشة
+  async function toggleFull() {
+    const el = root.current;
+    if (!el) return;
+    if (full) {
+      if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch { /* الخروج اليدوي متاح */ } }
+      setFallback(false); setFull(false);
+      return;
+    }
+    try {
+      if (!el.requestFullscreen) throw new Error('unsupported');
+      await el.requestFullscreen();
+      setFull(true);
+    } catch {
+      setFallback(true); setFull(true);
+    }
+  }
+
+  useEffect(() => {
+    const onChange = () => { if (!document.fullscreenElement && !fallback) setFull(false); };
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, [fallback]);
+
+  useEffect(() => {
+    if (!fallback) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setFallback(false); setFull(false); } };
+    window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
+  }, [fallback]);
 
   useEffect(() => {
     setLoading(true);
@@ -19,7 +55,7 @@ export function SurahPage({ id, onBack, initialPage }: { id: number; onBack: () 
   if (!ayahs.length) return <div className="surah-page"><button onClick={onBack}>← قائمة السور</button><p>السورة غير متوفرة.</p></div>;
 
   return (
-    <div className="surah-page">
+    <div ref={root} className={`surah-page${fallback ? ' full-fallback' : ''}`}>
       <button onClick={onBack}>← قائمة السور</button>
       <div className="surah-header">
         <h2>{SURAH_NAMES[id] ?? `سورة ${id}`}</h2>
@@ -35,6 +71,8 @@ export function SurahPage({ id, onBack, initialPage }: { id: number; onBack: () 
         id={id}
         initialPage={initialPage}
         currentAyah={currentAyah}
+        full={full}
+        onToggleFull={toggleFull}
         onAyahClick={(ayah) => setSeekAyah({ ayah, nonce: Date.now() })}
       />
     </div>

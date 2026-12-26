@@ -52,11 +52,13 @@ async function loadAll(p: number): Promise<PageData> {
 
 type Mode = 'mushaf' | 'tajweed';
 
-export function MushafPages({ id, initialPage, currentAyah, onAyahClick }: {
+export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, onToggleFull }: {
   id: number;
   initialPage?: number;
   currentAyah?: number | null;
   onAyahClick?: (ayah: number) => void;
+  full?: boolean;
+  onToggleFull?: () => void;
 }) {
   const first = SURAH_START_PAGES[id - 1];
   const last = id === 114 ? TOTAL_PAGES : SURAH_START_PAGES[id]; // قد تشمل صفحة بداية السورة التالية
@@ -67,44 +69,7 @@ export function MushafPages({ id, initialPage, currentAyah, onAyahClick }: {
   const [data, setData] = useState<PageData | null>(null);
   const [tj, setTj] = useState<TjAyah[] | null>(null);
   const [error, setError] = useState(false);
-  const [full, setFull] = useState(false);
-  const [fallback, setFallback] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const root = useRef<HTMLElement>(null);
-
-  // ملء الشاشة: Fullscreen API أولاً، وبديل CSS ثابت إن رفضه المتصفح (بعض متصفحات أندرويد/WebView)
-  async function toggleFull() {
-    const el = root.current;
-    if (!el) return;
-    if (full) {
-      if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch { /* الخروج اليدوي متاح */ } }
-      setFallback(false); setFull(false);
-      return;
-    }
-    try {
-      if (!el.requestFullscreen) throw new Error('unsupported');
-      await el.requestFullscreen();
-      setFull(true);
-    } catch {
-      setFallback(true); setFull(true);
-    }
-  }
-
-  useEffect(() => {
-    const onChange = () => { if (!document.fullscreenElement && !fallback) setFull(false); };
-    document.addEventListener('fullscreenchange', onChange);
-    return () => document.removeEventListener('fullscreenchange', onChange);
-  }, [fallback]);
-
-  useEffect(() => {
-    if (!fallback) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setFallback(false); setFull(false); } };
-    window.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
-  }, [fallback]);
-
   function changeMode(m: Mode) {
     setMode(m);
     try { localStorage.setItem('azkari_mushaf_mode', m); } catch { /* التخزين غير متاح */ }
@@ -161,9 +126,9 @@ export function MushafPages({ id, initialPage, currentAyah, onAyahClick }: {
   }, [data, mode]);
 
   return (
-    <section ref={root} className={`mushaf${fallback ? ' full-fallback' : ''}`} aria-label="صفحات المصحف">
-      <button type="button" className="mushaf-full-btn" onClick={toggleFull} aria-pressed={full}>
-        {full ? '✕ خروج من ملء الشاشة' : '⛶ تكبير على الشاشة كاملة'}
+    <section className="mushaf" aria-label="صفحات المصحف">
+      <button type="button" className={`mushaf-full-btn${full ? ' is-full' : ''}`} onClick={onToggleFull} aria-pressed={full} aria-label={full ? 'خروج من ملء الشاشة' : 'تكبير على الشاشة كاملة'}>
+        {full ? '✕' : '⛶ تكبير على الشاشة كاملة'}
       </button>
       <div className="seg two">
         <button className={mode === 'mushaf' ? 'active' : ''} onClick={() => changeMode('mushaf')}>المصحف</button>
