@@ -70,7 +70,6 @@ export function Wird({ onRead }: { onRead: (page: number) => void }) {
           </>
         ) : (
           <>
-            <p className="wird-range" dir="ltr">{start} ← {end}</p>
             <p className="wird-pages">{pages} {pages === 1 ? 'صفحة' : pages === 2 ? 'صفحتان' : 'صفحات'}</p>
             <button className="wird-main" onClick={toggleDone}>{doneToday ? '✅ أنهيت وردي — اضغط للتراجع' : 'أنهيت وردي ✓'}</button>
             <div className="wird-row">
