@@ -41,8 +41,6 @@ main{padding:6px 0 12px}
 .dhikr-row button:last-child{background:var(--soft);color:var(--ink)}
 
 
-.quran-stats{margin:0 0 6px;color:var(--muted);font-size:.85rem}
-.verified{margin:0 0 10px;color:var(--emerald);font-weight:700}
 .search{width:100%;margin:6px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .surah-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .surah-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:start}
