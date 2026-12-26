@@ -52,12 +52,10 @@ async function loadAll(p: number): Promise<PageData> {
 
 type Mode = 'mushaf' | 'tajweed';
 
-export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, onToggleFull, onNextSurah, onPrevSurah, nextSurahName, prevSurahName }: {
+export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, onToggleFull, onNextSurah, onPrevSurah }: {
   id: number;
   onNextSurah?: () => void;
   onPrevSurah?: () => void;
-  nextSurahName?: string;
-  prevSurahName?: string;
   initialPage?: number;
   currentAyah?: number | null;
   onAyahClick?: (ayah: number) => void;
@@ -101,7 +99,7 @@ export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, o
   }
   const swipeProps = { onTouchStart, onTouchEnd, onClickCapture };
 
-  // عند آخر صفحة ينتقل السهم/السحب للسورة التالية، وعند أول صفحة للسابقة
+  // الأسهم والسحب يقلبان صفحة كاملة واحدة كل مرة؛ وعند آخر صفحة ينتقلان طبيعياً لبداية السورة التالية، وعند أول صفحة للسابقة
   function goNext() {
     if (page < last) setPage(page + 1);
     else onNextSurah?.();
@@ -229,8 +227,8 @@ export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, o
       {mode === 'tajweed' && <TajweedLegend />}
 
       <div className="mushaf-nav">
-        <button disabled={page >= last && !onNextSurah} onClick={goNext}>{page >= last && nextSurahName ? `السورة التالية: ${nextSurahName} ‹` : 'الصفحة التالية ›'}</button>
-        <button disabled={page <= first && !onPrevSurah} onClick={goPrev}>{page <= first && prevSurahName ? `› السورة السابقة: ${prevSurahName}` : '‹ الصفحة السابقة'}</button>
+        <button disabled={page >= last && !onNextSurah} onClick={goNext} aria-label="الصفحة التالية">الصفحة التالية ›</button>
+        <button disabled={page <= first && !onPrevSurah} onClick={goPrev} aria-label="الصفحة السابقة">‹ الصفحة السابقة</button>
       </div>
     </section>
   );
