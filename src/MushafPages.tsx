@@ -78,26 +78,35 @@ export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, o
   // تقليب الصفحة بالسحب الأفقي: لليمين التالية ولليسار السابقة (اتجاه عربي)،
   // بشرط وضوح السحب أفقياً حتى لا يتعارض مع التمرير العمودي أو النقر على آية
   function onTouchStart(e: React.TouchEvent) {
-    if (e.touches.length !== 1) { touch.current = null; return; }
+    if (e.touches.length !== 1 || (e.target as HTMLElement).closest('button')) { touch.current = null; return; }
     const t = e.touches[0];
     touch.current = { x: t.clientX, y: t.clientY, t: Date.now() };
   }
-  function onTouchEnd(e: React.TouchEvent) {
+  // يُحسم السحب أثناء الحركة نفسها لا عند رفع الإصبع: المتصفح قد يبتلع
+  // touchend إذا مال السحب عمودياً وبدأ التمرير، فلا يصل التقليب أبداً
+  function trySwipe(x: number, y: number) {
     const s = touch.current;
+    if (!s) return;
+    const dx = x - s.x;
+    const dy = y - s.y;
+    if (Date.now() - s.t > 1000 || Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
     touch.current = null;
-    if (!s || e.changedTouches.length !== 1) return;
-    const dx = e.changedTouches[0].clientX - s.x;
-    const dy = e.changedTouches[0].clientY - s.y;
-    if (Date.now() - s.t > 800 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     swipedAt.current = Date.now();
     if (dx > 0) goNext();
     else goPrev();
+  }
+  function onTouchMove(e: React.TouchEvent) {
+    if (e.touches.length === 1) trySwipe(e.touches[0].clientX, e.touches[0].clientY);
+  }
+  function onTouchEnd(e: React.TouchEvent) {
+    if (e.changedTouches.length === 1) trySwipe(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    touch.current = null;
   }
   // منع نقرة الآية التي قد يولّدها المتصفح بعد السحب
   function onClickCapture(e: React.MouseEvent) {
     if (Date.now() - swipedAt.current < 400) { e.preventDefault(); e.stopPropagation(); }
   }
-  const swipeProps = { onTouchStart, onTouchEnd, onClickCapture };
+  const swipeProps = { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel: onTouchEnd, onClickCapture };
 
   // الأسهم والسحب يقلبان صفحة كاملة واحدة كل مرة؛ وعند آخر صفحة ينتقلان طبيعياً لبداية السورة التالية، وعند أول صفحة للسابقة
   function goNext() {
@@ -164,7 +173,7 @@ export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, o
   }, [data, mode]);
 
   return (
-    <section className="mushaf" aria-label="صفحات المصحف">
+    <section className="mushaf" aria-label="صفحات المصحف" {...swipeProps}>
       <button type="button" className={`mushaf-full-btn${full ? ' is-full' : ''}`} onClick={onToggleFull} aria-pressed={full} aria-label={full ? 'خروج من ملء الشاشة' : 'تكبير على الشاشة كاملة'}>
         {full ? '✕' : '⛶ تكبير على الشاشة كاملة'}
       </button>
@@ -180,7 +189,7 @@ export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, o
         !data ? (
           <p className="mushaf-miss">جارٍ تحميل الصفحة…</p>
         ) : (
-          <div className={data.page <= 2 ? 'qpage short' : 'qpage'} style={data.page <= 2 ? { gridTemplateRows: `repeat(${data.lines.length}, 1fr)` } : undefined} ref={box} aria-label={`صفحة المصحف ${page}`} {...swipeProps}>
+          <div className={data.page <= 2 ? 'qpage short' : 'qpage'} style={data.page <= 2 ? { gridTemplateRows: `repeat(${data.lines.length}, 1fr)` } : undefined} ref={box} aria-label={`صفحة المصحف ${page}`}>
             {data.lines.map((l) => {
               const centered = data.page <= 2 || l.words.some((w) => w.type === 'surah_header' || w.type === 'bismillah');
               return (
@@ -206,7 +215,7 @@ export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, o
       ) : !tj ? (
         <p className="mushaf-miss">جارٍ تحميل التجويد…</p>
       ) : (
-        <div className="tjpage" {...swipeProps}>
+        <div className="tjpage">
           {tj.map((a, i) => {
             const mine = a.surah?.number === id;
             return (
