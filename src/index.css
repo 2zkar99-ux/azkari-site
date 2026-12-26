@@ -64,10 +64,17 @@ main{padding:6px 0 12px}
 .mushaf-nav{display:flex;gap:8px;justify-content:center;margin-top:10px}
 .mushaf-nav button{padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-weight:700}
 .mushaf-full-btn{display:block;width:100%;min-height:48px;margin:0 0 10px;padding:10px 16px;border:2px solid var(--gold);border-radius:14px;background:var(--emerald);color:#fff;font-weight:800;font-size:1rem;cursor:pointer}
-.mushaf:fullscreen,.mushaf.full-fallback{margin:0;border:none;border-radius:0;background:var(--card);overflow-y:auto;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
-.mushaf.full-fallback{position:fixed;inset:0;z-index:60;height:100dvh}
-.mushaf:fullscreen .qpage,.mushaf.full-fallback .qpage{width:min(100%,calc((100dvh - 190px)*.6667));margin-inline:auto}
-.mushaf:fullscreen .tjpage,.mushaf.full-fallback .tjpage{max-width:820px;margin-inline:auto}
+/* التكبير: صفحة المصحف كاملة وأزرار الصوت فقط، وإخفاء الجميع غيرها */
+.surah-page:fullscreen,.surah-page.full-fallback{background:var(--card);overflow:hidden;padding:0}
+.surah-page.full-fallback{position:fixed;inset:0;z-index:10000;height:100dvh}
+.surah-page:fullscreen>button,.surah-page.full-fallback>button,.surah-page:fullscreen .surah-header,.surah-page.full-fallback .surah-header{display:none}
+.surah-page:fullscreen .quran-audio>*:not(.player-bar),.surah-page.full-fallback .quran-audio>*:not(.player-bar){display:none}
+.surah-page:fullscreen .player-bar,.surah-page.full-fallback .player-bar{bottom:calc(10px + env(safe-area-inset-bottom))}
+.surah-page:fullscreen .mushaf,.surah-page.full-fallback .mushaf{position:relative;margin:0;border:none;border-radius:0;height:100dvh;overflow-y:auto;padding:max(8px,env(safe-area-inset-top)) 8px calc(96px + env(safe-area-inset-bottom))}
+.surah-page:fullscreen .mushaf .seg,.surah-page.full-fallback .mushaf .seg,.surah-page:fullscreen .mushaf-cap,.surah-page.full-fallback .mushaf-cap,.surah-page:fullscreen .mushaf-nav,.surah-page.full-fallback .mushaf-nav,.surah-page:fullscreen .tj-legend,.surah-page.full-fallback .tj-legend{display:none}
+.surah-page:fullscreen .qpage,.surah-page.full-fallback .qpage{width:min(100%,calc((100dvh - 118px)*.6667));margin-inline:auto}
+.surah-page:fullscreen .tjpage,.surah-page.full-fallback .tjpage{max-width:820px;margin-inline:auto}
+.mushaf-full-btn.is-full{position:absolute;top:max(8px,env(safe-area-inset-top));inset-inline-start:8px;z-index:5;width:40px;height:40px;min-height:40px;margin:0;padding:0;border-radius:50%;font-size:1.05rem;line-height:1;background:rgba(11,61,46,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 
 .prayer-row{display:flex;justify-content:space-between;padding:12px 16px;margin-bottom:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:700}
 .prayer-row.next{border-color:var(--gold);background:var(--soft-gold)}
