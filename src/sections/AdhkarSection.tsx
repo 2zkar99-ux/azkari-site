@@ -43,12 +43,17 @@ export function AdhkarSection(p: Props) {
     <>
       <main>
         <PageHero icon={HERO_ICON[p.dhikrType]} title={t.hero[p.dhikrType]} sub={t.heroSub} />
-        <div className="alarm-box" style={{ margin: '0 0 12px' }}>
-          <label>
+        <div className="alarm-box reminders-box" style={{ margin: '0 0 12px' }}>
+          <label className="reminders-toggle" aria-expanded={p.adhkarReminders}>
             <input type="checkbox" checked={p.adhkarReminders} onChange={(e) => p.toggleAdhkarReminders(e.target.checked)} />
-            {t.reminders}
+            <span>{t.reminders}</span>
+            <span className={p.adhkarReminders ? 'reminders-chevron open' : 'reminders-chevron'} aria-hidden="true">▾</span>
           </label>
-          <p className="source" dir={p.lang === 'en' ? 'ltr' : 'rtl'} style={{ textAlign: 'start' }}>{t.remindersDesc}</p>
+          {p.adhkarReminders && (
+            <div className="reminders-panel">
+              <p className="source" dir={p.lang === 'en' ? 'ltr' : 'rtl'} style={{ textAlign: 'start', margin: 0 }}>{t.remindersDesc}</p>
+            </div>
+          )}
         </div>
         <div className="seg" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <button className={p.dhikrType === 'morning' ? 'active' : ''} onClick={() => p.setDhikrType('morning')}>{t.hero.morning}</button>
