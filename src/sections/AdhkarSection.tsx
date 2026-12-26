@@ -54,10 +54,10 @@ export function AdhkarSection(p: Props) {
           <button className={p.dhikrType === 'sleep' ? 'active' : ''} onClick={() => p.setDhikrType('sleep')}>أذكار النوم</button>
           <button className={p.dhikrType === 'prayer' ? 'active' : ''} onClick={() => p.setDhikrType('prayer')}>أذكار الصلاة</button>
         </div>
-        <div className="progress">
-          <span>تقدمك اليوم — {finished} من {adhkar.length}</span>
-          <button type="button" className="font-btn" onClick={p.cycleFont} aria-label="تكبير خط الأذكار">حجم الخط أ{p.fontScale >= 1.3 ? '' : '+'}</button>
-          <button type="button" onClick={() => p.setCounts((c) => { const n = { ...c }; adhkar.forEach((d) => delete n[d.id]); return n; })}>إعادة الكل</button>
+        <div className="progress" style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 8, width: '100%' }}>
+          <span style={{ flex: '1 1 0', minWidth: 0, whiteSpace: 'nowrap', fontSize: 14 }}>تقدمك اليوم — {finished} من {adhkar.length}</span>
+          <button type="button" className="font-btn" style={{ flex: '0 0 auto', minHeight: 36, padding: '4px 10px', fontSize: 13, whiteSpace: 'nowrap' }} onClick={p.cycleFont} aria-label="تكبير خط الأذكار">حجم الخط أ{p.fontScale >= 1.3 ? '' : '+'}</button>
+          <button type="button" style={{ flex: '0 0 auto', minHeight: 36, padding: '4px 10px', fontSize: 13, whiteSpace: 'nowrap' }} onClick={() => p.setCounts((c) => { const n = { ...c }; adhkar.forEach((d) => delete n[d.id]); return n; })}>إعادة الكل</button>
         </div>
         <div className="today-progress" role="progressbar" aria-label={`تقدمك اليوم: ${finished} من ${adhkar.length}`} aria-valuemin={0} aria-valuemax={adhkar.length} aria-valuenow={finished}><div style={{ transform: `scaleX(${adhkar.length ? finished / adhkar.length : 0})` }} /></div>
         {adhkar.map((d) => {
@@ -69,14 +69,14 @@ export function AdhkarSection(p: Props) {
               <p>{d.text}</p>
               {d.src && <small className="src">{d.src}</small>}
               <div className="dhikr-progress" aria-hidden="true"><div style={{ transform: `scaleX(${Math.min(1, done / d.count)})` }} /></div>
-              <div className="dhikr-row" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, marginTop: 14 }}>
+              <div className="dhikr-row" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginTop: 10 }}>
                 <span style={{ fontSize: 14, opacity: 0.9 }}>المتبقي: {left} / {d.count}</span>
-                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                  <button className="az-bead" style={beadBtn(true)} onClick={() => p.setCounts((c) => ({ ...c, [d.id]: incrementCount(c[d.id] ?? 0, d.count) }))}>سبّح</button>
-                  <button className="az-bead" style={beadBtn(false)} onClick={() => p.setCounts((c) => ({ ...c, [d.id]: 0 }))}>إعادة</button>
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, flexWrap: 'nowrap', width: '100%' }}>
+                  <button className="az-bead" style={{ ...beadBtn(true, 52), flex: '0 0 auto' }} onClick={() => p.setCounts((c) => ({ ...c, [d.id]: incrementCount(c[d.id] ?? 0, d.count) }))}>سبّح</button>
+                  <button className="az-bead" style={{ ...beadBtn(false, 46), flex: '0 0 auto', fontSize: 13 }} onClick={() => p.setCounts((c) => ({ ...c, [d.id]: 0 }))}>إعادة</button>
                   {DHIKR_AUDIO[d.id] && (
                     <button
-                      className="az-bead" style={{ ...beadBtn(true), fontSize: 20 }}
+                      className="az-bead" style={{ ...beadBtn(true, 46), flex: '0 0 auto', fontSize: 18 }}
                       aria-label={p.playingId === d.id ? 'إيقاف الصوت' : 'استمع للذكر'}
                       onClick={() => p.toggleDhikrAudio(d.id)}
                     >
@@ -84,11 +84,13 @@ export function AdhkarSection(p: Props) {
                     </button>
                   )}
                   <button
+                    style={{ flex: '1 1 0', minWidth: 0, minHeight: 46, padding: '8px 2px', fontSize: 14, whiteSpace: 'nowrap' }}
                     onClick={() => shareItem(d.title, `${d.title}\n${d.text}${d.count > 1 ? `\nيُقال ${d.count} مرات` : ''}${d.src ? `\n— ${d.src}` : ''}`, p.setBanner)}
                   >
                     مشاركة
                   </button>
                   <button
+                    style={{ flex: '1 1 0', minWidth: 0, minHeight: 46, padding: '8px 2px', fontSize: 14, whiteSpace: 'nowrap' }}
                     onClick={() => shareCardImage({ title: d.title, text: d.text, note: [d.count > 1 ? `يُقال ${d.count} مرات` : '', d.src ?? ''].filter(Boolean).join(' — ') || undefined }, p.setBanner)}
                   >
                     صورة
