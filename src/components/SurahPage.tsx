@@ -79,10 +79,8 @@ export function SurahPage({ id, onNavigate, initialPage }: { id: number; onNavig
     <div ref={root} className={`surah-page${fallback ? ' full-fallback' : ''}`}>
       <SurahDropdown id={id} onNavigate={onNavigate} />
       <div className="surah-header">
-        <div className="surah-title">
-          <h2>{SURAH_NAMES[id] ?? `سورة ${id}`}</h2>
-          <span>{ayahs.length} آية</span>
-        </div>
+        <h2>{SURAH_NAMES[id] ?? `سورة ${id}`}</h2>
+        <span className="surah-ayahs">{ayahs.length} آية</span>
       </div>
       <QuranAudio
         surahId={id}

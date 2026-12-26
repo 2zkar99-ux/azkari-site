@@ -202,25 +202,26 @@ export default function QuranAudio({ surahId, ayahCount, onAyahChange, seekAyah 
 
   return (
     <section className="quran-audio" style={{width:"100%",maxWidth:"100%",boxSizing:"border-box",overflow:"hidden"}} dir="rtl">
-      <h3>الاستماع إلى القرآن الكريم</h3>
-
-      {loading && <p>جارٍ تحميل قائمة القراء...</p>}
-      {error && <p role="alert">{error}</p>}
+      {loading && <p className="quran-audio-note">جارٍ تحميل قائمة القراء...</p>}
+      {error && <p className="quran-audio-note" role="alert">{error}</p>}
 
       {!loading && !error && (
         <>
-          <label htmlFor="quran-reader">اختر القارئ والرواية</label>
-          <select
-            id="quran-reader"
-            value={current?.key || ''}
-            onChange={e => setSelected(e.target.value)}
-          >
-            {available.map(r => (
-              <option key={r.key} value={r.key}>
-                {r.reciter} — {r.moshaf}
-              </option>
-            ))}
-          </select>
+          <div className="quran-audio-head">
+            <label htmlFor="quran-reader">🎧 الاستماع</label>
+            <select
+              id="quran-reader"
+              aria-label="اختر القارئ والرواية"
+              value={current?.key || ''}
+              onChange={e => setSelected(e.target.value)}
+            >
+              {available.map(r => (
+                <option key={r.key} value={r.key}>
+                  {r.reciter} — {r.moshaf}
+                </option>
+              ))}
+            </select>
+          </div>
 
           {current && audioUrl ? (
             <>
