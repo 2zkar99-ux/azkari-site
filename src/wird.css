@@ -1,0 +1,51 @@
+/* بطاقة ورد اليوم المدمجة 2026-12-26: أزرار احترافية متناسقة مع هوية أذكاري
+   والأزرار الشفافة المعتمدة — زجاج شفاف، حد ذهبي رفيع، زوايا ناعمة موحدة،
+   وأحجام ثابتة بلا تفاوت، وكل صف في سطر واحد بلا التفاف */
+.wird-card{padding:14px 14px 12px}
+.wird-pages{margin-bottom:8px}
+.wird-card .wird-main{
+  min-height:48px;padding:11px;border-radius:14px;font-size:1.05rem;line-height:1.6;
+  border:1px solid rgba(242,214,122,.95);
+  background:linear-gradient(180deg,rgba(255,248,214,.55),rgba(217,169,59,.85)),rgba(201,162,39,.55);
+  color:#17382e;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 20px rgba(5,35,26,.35);
+  transition:transform .12s,filter .12s}
+.wird-row{gap:7px;margin-top:7px}
+.wird-card .wird-row button,
+.wird-card .wird-options button{
+  border:1px solid rgba(242,214,122,.5)!important;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03)),rgba(11,61,46,.22)!important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.3);backdrop-filter:blur(8px) saturate(1.3);
+  color:#f4eedc!important;font:inherit;font-size:.95rem;font-weight:800;line-height:1.5;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 14px rgba(5,35,26,.25);
+  transition:transform .12s,filter .12s}
+.wird-card .wird-row button{min-height:44px;padding:9px 6px}
+.wird-card .wird-main:active,
+.wird-card .wird-row button:active,
+.wird-card .wird-options button:active{transform:scale(.98);filter:brightness(1.07)}
+.wird-count{margin-top:7px;font-size:.86rem;line-height:1.7}
+.wird-progress{height:7px;margin:10px 0 3px}
+.wird-meta{font-size:.82rem;line-height:1.7}
+.wird-card .wird-options{display:grid;flex-wrap:nowrap;align-items:center;gap:6px;margin-top:8px;text-align:start}
+.wird-card .wird-options>span{white-space:nowrap;font-size:.9rem}
+.wird-card .wird-perday{grid-template-columns:auto repeat(5,minmax(0,1fr))}
+.wird-card .wird-start{grid-template-columns:auto minmax(0,1fr) auto}
+.wird-card .wird-options button{min-width:0;min-height:40px;padding:6px 4px}
+.wird-card .wird-options button.active{
+  border-color:rgba(242,214,122,.95)!important;
+  background:linear-gradient(180deg,rgba(255,248,214,.5),rgba(217,169,59,.8)),rgba(201,162,39,.5)!important;
+  color:#17382e!important}
+.wird-card .wird-start button{padding:6px 20px}
+.wird-card .wird-options input{
+  width:auto;min-width:0;min-height:40px;padding:6px 10px;border-radius:14px;
+  border:1px solid rgba(242,214,122,.5);
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02)),rgba(11,61,46,.22);
+  color:#f4eedc;font:inherit;font-size:.95rem;font-weight:800;text-align:center}
+.wird-card .wird-options input:focus{outline:2px solid rgba(242,214,122,.8);outline-offset:1px}
+.wird-stats{gap:7px;margin-top:7px}
+.wird-stats div{padding:8px 4px;border-radius:14px}
+.wird-stats b{font-size:1.1rem;line-height:1.5}
+.wird-week{margin-top:7px;padding:9px 12px;border-radius:14px}
+.wird-week p{margin-bottom:5px}
+.wird-week i{width:30px;height:30px}
+@media (prefers-reduced-motion:reduce){
+  .wird-card .wird-main,.wird-card .wird-row button,.wird-card .wird-options button{transition:none}}
