@@ -44,7 +44,6 @@ export function QuranSection({ selectedSurahId, setSelectedSurahId, wirdPage, se
       ) : (
         <>
           <Wird onRead={(page) => { const id = SURAH_START_PAGES.reduce((acc, p, i) => (p <= page ? i + 1 : acc), 1); setWirdPage(page); loadAyahs(id); }} />
-          <GroupKhatma />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -59,6 +58,7 @@ export function QuranSection({ selectedSurahId, setSelectedSurahId, wirdPage, se
               </button>
             ))}
           </div>
+          <GroupKhatma />
         </>
       )}
     </main>
