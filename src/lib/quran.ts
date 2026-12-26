@@ -17,26 +17,6 @@ export function surahAyahs(surahNumber: number): Ayah[] {
   }));
 }
 
-// يُحسب مرة واحدة عند تحميل الوحدة، لا عند كل عرض.
-export const QURAN_STATS = (() => {
-  let total = 0;
-  let complete = 0;
-  for (let i = 1; i <= 114; i++) {
-    const len = rawAyahs(i).length;
-    total += len;
-    if (len > 0) complete++;
-  }
-  const missing = 114 - complete;
-  return {
-    total,
-    complete,
-    missing,
-    verified: missing === 0 && total === 6236,
-    totalAyahs: 6236,
-    totalSurahs: 114,
-  };
-})();
-
 // أسماء السور — للعرض في القائمة فقط (بدون نص الآيات)
 export const SURAH_NAMES: Record<number, string> = {
   1: 'الفاتحة', 2: 'البقرة', 3: 'آل عمران', 4: 'النساء', 5: 'المائدة', 6: 'الأنعام', 7: 'الأعراف', 8: 'الأنفال', 9: 'التوبة', 10: 'يونس',

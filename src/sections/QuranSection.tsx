@@ -4,7 +4,7 @@ import { Wird } from '../Wird';
 import { GroupKhatma } from '../GroupKhatma';
 import { PageHero } from '../components/PageHero';
 import { SurahPage } from '../components/SurahPage';
-import { QURAN_STATS, SURAH_NAMES } from '../lib/quran';
+import { SURAH_NAMES } from '../lib/quran';
 
 // حالة المصحف تعيش في App كما كانت، فتبقى السورة المفتوحة والبحث عند تبديل التبويبات.
 type Props = {
@@ -32,13 +32,7 @@ export function QuranSection({ selectedSurahId, setSelectedSurahId, wirdPage, se
 
   return (
     <main>
-      {!selectedSurahId && <PageHero icon="ayat" title="المصحف" sub="وردك اليومي و114 سورة" />}
-      <p className="quran-stats">
-        الآيات الحقيقية المضمّنة: {QURAN_STATS.total} آية من {QURAN_STATS.totalAyahs}
-        {' - '}
-        السور الكاملة: {QURAN_STATS.complete} من {QURAN_STATS.totalSurahs}
-      </p>
-      {QURAN_STATS.verified && <p className="verified">✅ القرآن كامل وموثّق</p>}
+      {!selectedSurahId && <PageHero icon="ayat" title="المصحف" />}
       {selectedSurahId ? (
         <SurahPage key={selectedSurahId} id={selectedSurahId} initialPage={wirdPage} onNavigate={(id, page) => { setWirdPage(page); loadAyahs(id); }} />
       ) : (
