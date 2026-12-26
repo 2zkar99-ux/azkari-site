@@ -23,6 +23,7 @@ function SurahDropdown({ id, onNavigate }: { id: number; onNavigate: (id: number
       <button type="button" className="surah-dropdown-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>قائمة السور</span>
         <span className="surah-dropdown-current">{id}. {SURAH_NAMES[id]}</span>
+        <span className="surah-ayahs">{surahAyahs(id).length} آية</span>
         <span aria-hidden="true">{open ? '▴' : '▾'}</span>
       </button>
       {open && (
@@ -78,10 +79,6 @@ export function SurahPage({ id, onNavigate, initialPage }: { id: number; onNavig
   return (
     <div ref={root} className={`surah-page${fallback ? ' full-fallback' : ''}`}>
       <SurahDropdown id={id} onNavigate={onNavigate} />
-      <div className="surah-header">
-        <h2>{SURAH_NAMES[id] ?? `سورة ${id}`}</h2>
-        <span className="surah-ayahs">{ayahs.length} آية</span>
-      </div>
       <QuranAudio
         surahId={id}
         ayahCount={ayahs.length}
