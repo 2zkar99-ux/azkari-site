@@ -16,11 +16,15 @@ type Reciter = {
 
 type ReadOption = {
   key: string;
+  reciterId: number;
   reciter: string;
   moshaf: string;
   server: string;
   surahs: number[];
 };
+
+// Sudanese reciters first, in this order; all other reciters follow unchanged.
+const SUDANESE_IDS = [138, 13, 211, 115];
 
 export default function QuranAudio({ surahId }: { surahId: number }) {
   const [reads, setReads] = useState<ReadOption[]>([]);
@@ -53,6 +57,7 @@ export default function QuranAudio({ surahId }: { surahId: number }) {
 
             options.push({
               key: `${reciter.id}-${moshaf.id}`,
+              reciterId: reciter.id,
               reciter: reciter.name,
               moshaf: moshaf.name,
               server: moshaf.server.endsWith('/')
@@ -61,6 +66,15 @@ export default function QuranAudio({ surahId }: { surahId: number }) {
               surahs
             });
           });
+        });
+
+        options.sort((a, b) => {
+          const ai = SUDANESE_IDS.indexOf(a.reciterId);
+          const bi = SUDANESE_IDS.indexOf(b.reciterId);
+          if (ai === -1 && bi === -1) return 0;
+          if (ai === -1) return 1;
+          if (bi === -1) return -1;
+          return ai - bi;
         });
 
         if (active) {
