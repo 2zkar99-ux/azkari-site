@@ -71,10 +71,12 @@ main{padding:6px 0 12px}
 .surah-page:fullscreen .surah-dropdown,.surah-page.full-fallback .surah-dropdown,.surah-page:fullscreen .surah-header,.surah-page.full-fallback .surah-header{display:none}
 .surah-page:fullscreen .quran-audio>*:not(.player-bar),.surah-page.full-fallback .quran-audio>*:not(.player-bar){display:none}
 .surah-page:fullscreen .player-bar,.surah-page.full-fallback .player-bar{bottom:calc(10px + env(safe-area-inset-bottom))}
-.surah-page:fullscreen .mushaf,.surah-page.full-fallback .mushaf{position:relative;margin:0;border:none;border-radius:0;height:100dvh;overflow-y:auto;padding:max(8px,env(safe-area-inset-top)) 8px calc(96px + env(safe-area-inset-bottom))}
+.surah-page:fullscreen .mushaf,.surah-page.full-fallback .mushaf{position:relative;margin:0;border:none;border-radius:0;height:100dvh;box-sizing:border-box;overflow:hidden;padding:max(8px,env(safe-area-inset-top)) 8px calc(104px + env(safe-area-inset-bottom))}
 .surah-page:fullscreen .mushaf .seg,.surah-page.full-fallback .mushaf .seg,.surah-page:fullscreen .mushaf-cap,.surah-page.full-fallback .mushaf-cap,.surah-page:fullscreen .mushaf-nav,.surah-page.full-fallback .mushaf-nav,.surah-page:fullscreen .tj-legend,.surah-page.full-fallback .tj-legend{display:none}
-.surah-page:fullscreen .qpage,.surah-page.full-fallback .qpage{width:min(100%,calc((100dvh - 118px)*.6667));margin-inline:auto}
-.surah-page:fullscreen .tjpage,.surah-page.full-fallback .tjpage{max-width:820px;margin-inline:auto}
+/* صفحة الآيات تمتد حتى شريط التشغيل دون فراغ: الأسطر الـ15 تتوزع على كامل الارتفاع */
+.surah-page:fullscreen .qpage,.surah-page.full-fallback .qpage{width:100%;max-width:calc((100dvh - 112px)*.78);height:100%;aspect-ratio:auto;margin-inline:auto}
+.surah-page:fullscreen .qpage.short,.surah-page.full-fallback .qpage.short{padding:6%}
+.surah-page:fullscreen .tjpage,.surah-page.full-fallback .tjpage{max-width:820px;height:100%;box-sizing:border-box;overflow-y:auto;margin-inline:auto}
 .mushaf-full-btn.is-full{position:absolute;top:max(8px,env(safe-area-inset-top));inset-inline-start:8px;z-index:5;width:40px;height:40px;min-height:40px;margin:0;padding:0;border-radius:50%;font-size:1.05rem;line-height:1;background:rgba(11,61,46,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 
 .prayer-row{display:flex;justify-content:space-between;padding:12px 16px;margin-bottom:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:700}
