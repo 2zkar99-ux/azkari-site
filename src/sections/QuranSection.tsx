@@ -40,7 +40,7 @@ export function QuranSection({ selectedSurahId, setSelectedSurahId, wirdPage, se
       </p>
       {QURAN_STATS.verified && <p className="verified">✅ القرآن كامل وموثّق</p>}
       {selectedSurahId ? (
-        <SurahPage key={selectedSurahId} id={selectedSurahId} initialPage={wirdPage} onBack={() => { setSelectedSurahId(null); setWirdPage(undefined); }} onNavigate={(id, page) => { setWirdPage(page); loadAyahs(id); }} />
+        <SurahPage key={selectedSurahId} id={selectedSurahId} initialPage={wirdPage} onNavigate={(id, page) => { setWirdPage(page); loadAyahs(id); }} />
       ) : (
         <>
           <Wird onRead={(page) => { const id = SURAH_START_PAGES.reduce((acc, p, i) => (p <= page ? i + 1 : acc), 1); setWirdPage(page); loadAyahs(id); }} />
