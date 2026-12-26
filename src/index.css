@@ -63,6 +63,11 @@ main{padding:6px 0 12px}
 .mushaf-miss{margin:12px 0;color:var(--muted);font-size:.9rem}
 .mushaf-nav{display:flex;gap:8px;justify-content:center;margin-top:10px}
 .mushaf-nav button{padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-weight:700}
+.mushaf-full-btn{display:block;width:100%;min-height:48px;margin:0 0 10px;padding:10px 16px;border:2px solid var(--gold);border-radius:14px;background:var(--emerald);color:#fff;font-weight:800;font-size:1rem;cursor:pointer}
+.mushaf:fullscreen,.mushaf.full-fallback{margin:0;border:none;border-radius:0;background:var(--card);overflow-y:auto;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.mushaf.full-fallback{position:fixed;inset:0;z-index:60;height:100dvh}
+.mushaf:fullscreen .qpage,.mushaf.full-fallback .qpage{width:min(100%,calc((100dvh - 190px)*.6667));margin-inline:auto}
+.mushaf:fullscreen .tjpage,.mushaf.full-fallback .tjpage{max-width:820px;margin-inline:auto}
 
 .prayer-row{display:flex;justify-content:space-between;padding:12px 16px;margin-bottom:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:700}
 .prayer-row.next{border-color:var(--gold);background:var(--soft-gold)}
