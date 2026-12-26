@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { MushafPages } from '../MushafPages';
+import { MushafPages, SURAH_START_PAGES } from '../MushafPages';
 import QuranAudio from '../QuranAudio';
 import { SURAH_NAMES, surahAyahs, type Ayah } from '../lib/quran';
 
-export function SurahPage({ id, onBack, initialPage }: { id: number; onBack: () => void; initialPage?: number }) {
+export function SurahPage({ id, onBack, onNavigate, initialPage }: { id: number; onBack: () => void; onNavigate: (id: number, page?: number) => void; initialPage?: number }) {
   const [ayahs, setAyahs] = useState<Ayah[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentAyah, setCurrentAyah] = useState<number | null>(null);
@@ -58,8 +58,12 @@ export function SurahPage({ id, onBack, initialPage }: { id: number; onBack: () 
     <div ref={root} className={`surah-page${fallback ? ' full-fallback' : ''}`}>
       <button onClick={onBack}>← قائمة السور</button>
       <div className="surah-header">
-        <h2>{SURAH_NAMES[id] ?? `سورة ${id}`}</h2>
-        <span>{ayahs.length} آية</span>
+        <button type="button" className="surah-nav-btn" disabled={id <= 1} onClick={() => onNavigate(id - 1)} aria-label="السورة السابقة">› {SURAH_NAMES[id - 1] ?? 'السابقة'}</button>
+        <div className="surah-title">
+          <h2>{SURAH_NAMES[id] ?? `سورة ${id}`}</h2>
+          <span>{ayahs.length} آية</span>
+        </div>
+        <button type="button" className="surah-nav-btn" disabled={id >= 114} onClick={() => onNavigate(id + 1)} aria-label="السورة التالية">{SURAH_NAMES[id + 1] ?? 'التالية'} ‹</button>
       </div>
       <QuranAudio
         surahId={id}
@@ -74,6 +78,10 @@ export function SurahPage({ id, onBack, initialPage }: { id: number; onBack: () 
         full={full}
         onToggleFull={toggleFull}
         onAyahClick={(ayah) => setSeekAyah({ ayah, nonce: Date.now() })}
+        onNextSurah={id < 114 ? () => onNavigate(id + 1) : undefined}
+        onPrevSurah={id > 1 ? () => onNavigate(id - 1, SURAH_START_PAGES[id - 1]) : undefined}
+        nextSurahName={SURAH_NAMES[id + 1]}
+        prevSurahName={SURAH_NAMES[id - 1]}
       />
     </div>
   );

@@ -52,8 +52,12 @@ async function loadAll(p: number): Promise<PageData> {
 
 type Mode = 'mushaf' | 'tajweed';
 
-export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, onToggleFull }: {
+export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, onToggleFull, onNextSurah, onPrevSurah, nextSurahName, prevSurahName }: {
   id: number;
+  onNextSurah?: () => void;
+  onPrevSurah?: () => void;
+  nextSurahName?: string;
+  prevSurahName?: string;
   initialPage?: number;
   currentAyah?: number | null;
   onAyahClick?: (ayah: number) => void;
@@ -70,6 +74,42 @@ export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, o
   const [tj, setTj] = useState<TjAyah[] | null>(null);
   const [error, setError] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ x: number; y: number; t: number } | null>(null);
+  const swipedAt = useRef(0);
+
+  // تقليب الصفحة بالسحب الأفقي: لليمين التالية ولليسار السابقة (اتجاه عربي)،
+  // بشرط وضوح السحب أفقياً حتى لا يتعارض مع التمرير العمودي أو النقر على آية
+  function onTouchStart(e: React.TouchEvent) {
+    if (e.touches.length !== 1) { touch.current = null; return; }
+    const t = e.touches[0];
+    touch.current = { x: t.clientX, y: t.clientY, t: Date.now() };
+  }
+  function onTouchEnd(e: React.TouchEvent) {
+    const s = touch.current;
+    touch.current = null;
+    if (!s || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - s.x;
+    const dy = e.changedTouches[0].clientY - s.y;
+    if (Date.now() - s.t > 800 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    swipedAt.current = Date.now();
+    if (dx > 0) goNext();
+    else goPrev();
+  }
+  // منع نقرة الآية التي قد يولّدها المتصفح بعد السحب
+  function onClickCapture(e: React.MouseEvent) {
+    if (Date.now() - swipedAt.current < 400) { e.preventDefault(); e.stopPropagation(); }
+  }
+  const swipeProps = { onTouchStart, onTouchEnd, onClickCapture };
+
+  // عند آخر صفحة ينتقل السهم/السحب للسورة التالية، وعند أول صفحة للسابقة
+  function goNext() {
+    if (page < last) setPage(page + 1);
+    else onNextSurah?.();
+  }
+  function goPrev() {
+    if (page > first) setPage(page - 1);
+    else onPrevSurah?.();
+  }
   function changeMode(m: Mode) {
     setMode(m);
     try { localStorage.setItem('azkari_mushaf_mode', m); } catch { /* التخزين غير متاح */ }
@@ -142,7 +182,7 @@ export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, o
         !data ? (
           <p className="mushaf-miss">جارٍ تحميل الصفحة…</p>
         ) : (
-          <div className={data.page <= 2 ? 'qpage short' : 'qpage'} style={data.page <= 2 ? { gridTemplateRows: `repeat(${data.lines.length}, 1fr)` } : undefined} ref={box} aria-label={`صفحة المصحف ${page}`}>
+          <div className={data.page <= 2 ? 'qpage short' : 'qpage'} style={data.page <= 2 ? { gridTemplateRows: `repeat(${data.lines.length}, 1fr)` } : undefined} ref={box} aria-label={`صفحة المصحف ${page}`} {...swipeProps}>
             {data.lines.map((l) => {
               const centered = data.page <= 2 || l.words.some((w) => w.type === 'surah_header' || w.type === 'bismillah');
               return (
@@ -168,7 +208,7 @@ export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, o
       ) : !tj ? (
         <p className="mushaf-miss">جارٍ تحميل التجويد…</p>
       ) : (
-        <div className="tjpage">
+        <div className="tjpage" {...swipeProps}>
           {tj.map((a, i) => {
             const mine = a.surah?.number === id;
             return (
@@ -189,8 +229,8 @@ export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, o
       {mode === 'tajweed' && <TajweedLegend />}
 
       <div className="mushaf-nav">
-        <button disabled={page >= last} onClick={() => setPage(page + 1)}>الصفحة التالية ›</button>
-        <button disabled={page <= first} onClick={() => setPage(page - 1)}>‹ الصفحة السابقة</button>
+        <button disabled={page >= last && !onNextSurah} onClick={goNext}>{page >= last && nextSurahName ? `السورة التالية: ${nextSurahName} ‹` : 'الصفحة التالية ›'}</button>
+        <button disabled={page <= first && !onPrevSurah} onClick={goPrev}>{page <= first && prevSurahName ? `› السورة السابقة: ${prevSurahName}` : '‹ الصفحة السابقة'}</button>
       </div>
     </section>
   );
