@@ -224,8 +224,6 @@ export default function QuranAudio({ surahId, ayahCount, onAyahChange, seekAyah 
 
           {current && audioUrl ? (
             <>
-              <p>{current.reciter}</p>
-
               <audio
                 ref={audioRef}
                 key={audioUrl}
@@ -244,58 +242,24 @@ export default function QuranAudio({ surahId, ayahCount, onAyahChange, seekAyah 
                 }}
               />
 
-              <label className="quran-audio-repeat">
-                <input
-                  type="checkbox"
-                  checked={repeat}
-                  onChange={e => setRepeat(e.target.checked)}
-                />
-                تكرار السورة
-              </label>
 
               <div className="player-bar" dir="rtl" aria-label="مشغّل المصحف">
-                <div className="player-top">
-                  <span className="player-reciter">{current.reciter}</span>
-                  <span className="player-ayah">
-                    {hasTimings ? `الآية ${shownAyah} من ${ayahCount}` : 'لا تتوفر متابعة الآيات لهذا القارئ'}
-                  </span>
-                </div>
                 <div className="player-progress">
-                  <span>{fmt(time)}</span>
                   <input
                     type="range"
                     min={0}
                     max={duration || 0}
                     step={0.1}
                     value={Math.min(time, duration || 0)}
-                    aria-label="تقدم التلاوة"
+                    aria-label={`تقدم التلاوة ${fmt(time)} من ${fmt(duration)}`}
                     onChange={e => {
                       const v = Number(e.target.value);
                       setTime(v);
                       if (audioRef.current) audioRef.current.currentTime = v;
                     }}
                   />
-                  <span>{fmt(duration)}</span>
                 </div>
-                <div className="player-controls">
-                  <button
-                    type="button"
-                    className={repeatAyah ? 'az-btn-gold' : 'az-btn-glass'}
-                    aria-pressed={repeatAyah}
-                    disabled={!hasTimings}
-                    onClick={() => setRepeatAyah(!repeatAyah)}
-                  >
-                    تكرار الآية
-                  </button>
-                  <button
-                    type="button"
-                    className="az-btn-glass player-step"
-                    aria-label="الآية التالية"
-                    disabled={!hasTimings || shownAyah >= ayahCount}
-                    onClick={() => goToAyah(Math.min(shownAyah + 1, ayahCount))}
-                  >
-                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5v14l-9-7z" fill="currentColor"/><rect x="17" y="5" width="2.5" height="14" fill="currentColor"/></svg>
-                  </button>
+                <div className="player-row">
                   <button
                     type="button"
                     className="az-btn-gold player-play"
@@ -308,33 +272,37 @@ export default function QuranAudio({ surahId, ayahCount, onAyahChange, seekAyah 
                     }}
                   >
                     {playing ? (
-                      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+                      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
                     ) : (
-                      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
                     )}
                   </button>
-                  <button
-                    type="button"
-                    className="az-btn-glass player-step"
-                    aria-label="الآية السابقة"
-                    disabled={!hasTimings || shownAyah <= 1}
-                    onClick={() => goToAyah(Math.max(shownAyah - 1, 1))}
-                  >
-                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5v14l9-7z" fill="currentColor"/><rect x="4.5" y="5" width="2.5" height="14" fill="currentColor"/></svg>
+                  <button type="button" className="az-btn-glass player-step" aria-label="الآية السابقة" disabled={!hasTimings || shownAyah <= 1} onClick={() => goToAyah(Math.max(shownAyah - 1, 1))}>
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5v14l9-7z" fill="currentColor"/><rect x="4.5" y="5" width="2.5" height="14" fill="currentColor"/></svg>
+                  </button>
+                  <button type="button" className="az-btn-glass player-step" aria-label="الآية التالية" disabled={!hasTimings || shownAyah >= ayahCount} onClick={() => goToAyah(Math.min(shownAyah + 1, ayahCount))}>
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5v14l-9-7z" fill="currentColor"/><rect x="17" y="5" width="2.5" height="14" fill="currentColor"/></svg>
+                  </button>
+                  <button type="button" className={`${repeatAyah ? 'az-btn-gold' : 'az-btn-glass'} player-repeat`} aria-pressed={repeatAyah} aria-label="تكرار الآية" title="تكرار الآية" disabled={!hasTimings} onClick={() => setRepeatAyah(!repeatAyah)}>
+                    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>
+                    <span>آية</span>
+                  </button>
+                  <button type="button" className={`${repeat ? 'az-btn-gold' : 'az-btn-glass'} player-repeat`} aria-pressed={repeat} aria-label="تكرار السورة" title="تكرار السورة" onClick={() => setRepeat(!repeat)}>
+                    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>
+                    <span>سورة</span>
                   </button>
                   <label className="player-goto">
-                    آية
-                    <select
-                      aria-label="اختيار آية محددة"
-                      disabled={!hasTimings}
-                      value={shownAyah}
-                      onChange={e => goToAyah(Number(e.target.value))}
-                    >
+                    <span>آية</span>
+                    <select aria-label="اختيار آية محددة" disabled={!hasTimings} value={shownAyah} onChange={e => goToAyah(Number(e.target.value))}>
                       {Array.from({ length: ayahCount }, (_, i) => i + 1).map(n => (
                         <option key={n} value={n}>{n}</option>
                       ))}
                     </select>
                   </label>
+                  <div className="player-meta" title={`${current.reciter} — ${fmt(time)} / ${fmt(duration)}`}>
+                    <span className="player-reciter">{current.reciter}</span>
+                    <span className="player-ayah">{hasTimings ? `${shownAyah}/${ayahCount} · ${fmt(time)}` : fmt(time)}</span>
+                  </div>
                 </div>
               </div>
             </>
