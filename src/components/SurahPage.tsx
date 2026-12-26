@@ -3,7 +3,47 @@ import { MushafPages, SURAH_START_PAGES } from '../MushafPages';
 import QuranAudio from '../QuranAudio';
 import { SURAH_NAMES, surahAyahs, type Ayah } from '../lib/quran';
 
-export function SurahPage({ id, onBack, onNavigate, initialPage }: { id: number; onBack: () => void; onNavigate: (id: number, page?: number) => void; initialPage?: number }) {
+// قائمة السور منسدلة في نفس الصفحة: تضغطها تطلع السور الـ114 للاختيار دون رجوع لصفحة سابقة
+function SurahDropdown({ id, onNavigate }: { id: number; onNavigate: (id: number) => void }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDoc);
+    window.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDoc); window.removeEventListener('keydown', onKey); };
+  }, [open ]);
+  const list = Array.from({ length: 114 }, (_, i) => i + 1)
+    .filter((n) => !q.trim() || SURAH_NAMES[n]?.includes(q.trim()) || String(n) === q.trim());
+  return (
+    <div className="surah-dropdown" ref={box}>
+      <button type="button" className="surah-dropdown-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>قائمة السور</span>
+        <span className="surah-dropdown-current">{id}. {SURAH_NAMES[id]}</span>
+        <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+      </button>
+      {open && (
+        <div className="surah-dropdown-panel">
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث باسم السورة أو رقمها..." aria-label="ابحث في السور" />
+          <div className="surah-dropdown-grid">
+            {list.map((n) => (
+              <button key={n} type="button" className={n === id ? 'active' : ''} aria-current={n === id || undefined}
+                onClick={() => { setOpen(false); setQ(''); if (n !== id) onNavigate(n); }}>
+                <span>{n}</span><span>{SURAH_NAMES[n]}</span>
+              </button>
+            ))}
+            {!list.length && <p className="surah-dropdown-empty">لا توجد سورة بهذا الاسم.</p>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SurahPage({ id, onNavigate, initialPage }: { id: number; onNavigate: (id: number, page?: number) => void; initialPage?: number }) {
   const [ayahs, setAyahs] = useState<Ayah[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentAyah, setCurrentAyah] = useState<number | null>(null);
@@ -51,12 +91,12 @@ export function SurahPage({ id, onBack, onNavigate, initialPage }: { id: number;
     setLoading(false);
   }, [id]);
 
-  if (loading) return <div className="surah-page"><button onClick={onBack}>← قائمة السور</button><p>جارٍ تحميل السورة...</p></div>;
-  if (!ayahs.length) return <div className="surah-page"><button onClick={onBack}>← قائمة السور</button><p>السورة غير متوفرة.</p></div>;
+  if (loading) return <div className="surah-page"><SurahDropdown id={id} onNavigate={onNavigate} /><p>جارٍ تحميل السورة...</p></div>;
+  if (!ayahs.length) return <div className="surah-page"><SurahDropdown id={id} onNavigate={onNavigate} /><p>السورة غير متوفرة.</p></div>;
 
   return (
     <div ref={root} className={`surah-page${fallback ? ' full-fallback' : ''}`}>
-      <button onClick={onBack}>← قائمة السور</button>
+      <SurahDropdown id={id} onNavigate={onNavigate} />
       <div className="surah-header">
         <div className="surah-title">
           <h2>{SURAH_NAMES[id] ?? `سورة ${id}`}</h2>
