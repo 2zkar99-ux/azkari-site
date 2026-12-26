@@ -1,5 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TajweedLegend, loadTajweed, tajweedNodes, toArabicDigits, type TjAyah } from './tajweed';
+import ayahPagesRaw from './lib/ayahPages.json?raw';
+
+// صفحة كل آية في مصحف المدينة، مولّدة من بيانات QCF4 نفسها
+const AYAH_PAGES = JSON.parse(ayahPagesRaw) as Record<string, number[]>;
 
 // صفحة بداية كل سورة في مصحف المدينة (114 قيمة)
 export const SURAH_START_PAGES = [1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,525,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
@@ -8,7 +12,7 @@ const TOTAL_PAGES = 604;
 // بيانات الصفحات والخطوط (QCF4 — مصحف المدينة 1441هـ). للاستضافة الذاتية: ضع المسار في VITE_QCF_BASE
 const BASE = (import.meta.env.VITE_QCF_BASE as string | undefined) ?? 'https://cdn.jsdelivr.net/npm/quran-qcf4@1.1.0';
 
-type Word = { char: string; font: string; type: string };
+type Word = { char: string; font: string; type: string; verse_key?: string };
 type PageData = { page: number; lines: { line: number; words: Word[] }[] };
 
 const pageCache = new Map<number, Promise<PageData>>();
@@ -48,7 +52,12 @@ async function loadAll(p: number): Promise<PageData> {
 
 type Mode = 'mushaf' | 'tajweed';
 
-export function MushafPages({ id, initialPage }: { id: number; initialPage?: number }) {
+export function MushafPages({ id, initialPage, currentAyah, onAyahClick }: {
+  id: number;
+  initialPage?: number;
+  currentAyah?: number | null;
+  onAyahClick?: (ayah: number) => void;
+}) {
   const first = SURAH_START_PAGES[id - 1];
   const last = id === 114 ? TOTAL_PAGES : SURAH_START_PAGES[id]; // قد تشمل صفحة بداية السورة التالية
   const [page, setPage] = useState(() => Math.min(Math.max(initialPage ?? first, first), last));
@@ -66,6 +75,22 @@ export function MushafPages({ id, initialPage }: { id: number; initialPage?: num
   }
 
   useEffect(() => { setPage(Math.min(Math.max(initialPage ?? first, first), last)); }, [first, initialPage, last]);
+
+  // قلب الصفحة تلقائياً مع الآية الجارية أثناء التلاوة
+  useEffect(() => {
+    if (!currentAyah) return;
+    const p = AYAH_PAGES[String(id)]?.[currentAyah - 1];
+    if (p && p >= first && p <= last) setPage((prev) => (prev === p ? prev : p));
+  }, [currentAyah, id, first, last]);
+
+  // إظهار الآية المظللة داخل الشاشة في وضع التجويد
+  useEffect(() => {
+    if (!currentAyah || mode !== 'tajweed') return;
+    const el = document.querySelector('.tjpage .ayah-now');
+    if (!el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+  }, [currentAyah, mode, tj]);
 
   useEffect(() => {
     let alive = true;
@@ -118,7 +143,19 @@ export function MushafPages({ id, initialPage }: { id: number; initialPage?: num
               const centered = data.page <= 2 || l.words.some((w) => w.type === 'surah_header' || w.type === 'bismillah');
               return (
                 <div key={l.line} className={centered ? 'qline c' : 'qline'}>
-                  {l.words.map((w, i) => <span key={i} style={{ fontFamily: `'${w.font}'` }}>{w.char}</span>)}
+                  {l.words.map((w, i) => {
+                    const ayah = w.verse_key?.startsWith(`${id}:`) ? Number(w.verse_key.split(':')[1]) : null;
+                    return (
+                      <span
+                        key={i}
+                        className={ayah && ayah === currentAyah ? 'ayah-now' : undefined}
+                        style={{ fontFamily: `'${w.font}'`, cursor: ayah ? 'pointer' : undefined }}
+                        onClick={ayah ? () => onAyahClick?.(ayah) : undefined}
+                      >
+                        {w.char}
+                      </span>
+                    );
+                  })}
                 </div>
               );
             })}
@@ -128,12 +165,20 @@ export function MushafPages({ id, initialPage }: { id: number; initialPage?: num
         <p className="mushaf-miss">جارٍ تحميل التجويد…</p>
       ) : (
         <div className="tjpage">
-          {tj.map((a, i) => (
-            <span key={i}>
-              {a.numberInSurah === 1 && a.surah?.name && <span className="tj-surah">{a.surah.name}</span>}
-              {tajweedNodes(a.text)} <span className="tj-end">﴿{toArabicDigits(a.numberInSurah)}﴾</span>{' '}
-            </span>
-          ))}
+          {tj.map((a, i) => {
+            const mine = a.surah?.number === id;
+            return (
+              <span
+                key={i}
+                className={mine && a.numberInSurah === currentAyah ? 'ayah-now' : undefined}
+                style={{ cursor: mine ? 'pointer' : undefined }}
+                onClick={mine ? () => onAyahClick?.(a.numberInSurah) : undefined}
+              >
+                {a.numberInSurah === 1 && a.surah?.name && <span className="tj-surah">{a.surah.name}</span>}
+                {tajweedNodes(a.text)} <span className="tj-end">﴿{toArabicDigits(a.numberInSurah)}﴾</span>{' '}
+              </span>
+            );
+          })}
         </div>
       )}
 
