@@ -52,37 +52,18 @@ export function SurahPage({ id, onNavigate, initialPage }: { id: number; onNavig
   const [fallback, setFallback] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
-  // التكبير يشمل صفحة المصحف وأزرار الصوت فقط؛ بقية العناصر تُخفى بـ CSS في وضع ملء الشاشة
-  async function toggleFull() {
-    const el = root.current;
-    if (!el) return;
-    if (full) {
-      if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch { /* الخروج اليدوي متاح */ } }
-      setFallback(false); setFull(false);
-      return;
-    }
-    try {
-      if (!el.requestFullscreen) throw new Error('unsupported');
-      await el.requestFullscreen();
-      setFull(true);
-    } catch {
-      setFallback(true); setFull(true);
-    }
+  // التكبير داخلي بـ CSS لا بملء شاشة المتصفح: لا خروج بالنقر أو النقر المزدوج على الصفحة،
+  // الخروج بزر ✕ في الزاوية فقط كما طلب المستخدم. الصفحة وأزرار الصوت فقط، والباقي مخفي بـ CSS.
+  function toggleFull() {
+    if (full) { setFallback(false); setFull(false); return; }
+    setFallback(true); setFull(true);
   }
-
-  useEffect(() => {
-    const onChange = () => { if (!document.fullscreenElement && !fallback) setFull(false); };
-    document.addEventListener('fullscreenchange', onChange);
-    return () => document.removeEventListener('fullscreenchange', onChange);
-  }, [fallback]);
 
   useEffect(() => {
     if (!fallback) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setFallback(false); setFull(false); } };
-    window.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
+    return () => { document.body.style.overflow = prev; };
   }, [fallback]);
 
   useEffect(() => {
