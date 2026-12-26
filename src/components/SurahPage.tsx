@@ -58,12 +58,10 @@ export function SurahPage({ id, onBack, onNavigate, initialPage }: { id: number;
     <div ref={root} className={`surah-page${fallback ? ' full-fallback' : ''}`}>
       <button onClick={onBack}>← قائمة السور</button>
       <div className="surah-header">
-        <button type="button" className="surah-nav-btn" disabled={id <= 1} onClick={() => onNavigate(id - 1)} aria-label="السورة السابقة">› {SURAH_NAMES[id - 1] ?? 'السابقة'}</button>
         <div className="surah-title">
           <h2>{SURAH_NAMES[id] ?? `سورة ${id}`}</h2>
           <span>{ayahs.length} آية</span>
         </div>
-        <button type="button" className="surah-nav-btn" disabled={id >= 114} onClick={() => onNavigate(id + 1)} aria-label="السورة التالية">{SURAH_NAMES[id + 1] ?? 'التالية'} ‹</button>
       </div>
       <QuranAudio
         surahId={id}
@@ -80,8 +78,6 @@ export function SurahPage({ id, onBack, onNavigate, initialPage }: { id: number;
         onAyahClick={(ayah) => setSeekAyah({ ayah, nonce: Date.now() })}
         onNextSurah={id < 114 ? () => onNavigate(id + 1) : undefined}
         onPrevSurah={id > 1 ? () => onNavigate(id - 1, SURAH_START_PAGES[id - 1]) : undefined}
-        nextSurahName={SURAH_NAMES[id + 1]}
-        prevSurahName={SURAH_NAMES[id - 1]}
       />
     </div>
   );
