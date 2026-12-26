@@ -409,3 +409,22 @@ button:disabled{opacity:.45;filter:saturate(.5)}
 .quran-audio-head label{flex:none;font-weight:800;font-size:.92rem;color:var(--emerald);white-space:nowrap}
 .quran-audio-head select{flex:1;min-width:0;height:40px;padding:0 10px;border:1px solid var(--gold);border-radius:12px;background:rgba(11,61,46,.16);color:var(--ink);font:inherit;font-size:.9rem;font-weight:700;text-overflow:ellipsis}
 .quran-audio-note{margin:4px 0 8px;font-size:.9rem;color:var(--muted);font-weight:700}
+
+/* تناثر أزرار الشريط السفلي عند فتح الصفحة ثم ترتيبها في مكانها (2026-12-27)
+   حركة دخول مرة واحدة فقط؛ الحركة المستمرة تبقى للمختارة فقط */
+@keyframes az-nav-scatter{
+  0%{opacity:0;transform:translate(var(--bn-sx,0),var(--bn-sy,-180px)) rotate(var(--bn-sr,0deg)) scale(.55)}
+  55%{opacity:1}
+  78%{transform:translate(0,6px) rotate(0deg) scale(1.04)}
+  100%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}
+}
+@media (max-width:720px){
+  .bn-item{animation:az-nav-scatter 1.05s cubic-bezier(.22,1.15,.36,1) both;animation-delay:calc(var(--bn-i,0)*75ms)}
+  .bn-item:nth-child(1){--bn-sx:120px;--bn-sy:-300px;--bn-sr:-38deg}
+  .bn-item:nth-child(2){--bn-sx:60px;--bn-sy:-190px;--bn-sr:26deg}
+  .bn-item:nth-child(3){--bn-sx:-30px;--bn-sy:-340px;--bn-sr:-20deg}
+  .bn-item:nth-child(4){--bn-sx:40px;--bn-sy:-230px;--bn-sr:34deg}
+  .bn-item:nth-child(5){--bn-sx:-70px;--bn-sy:-310px;--bn-sr:-28deg}
+  .bn-item:nth-child(6){--bn-sx:-130px;--bn-sy:-200px;--bn-sr:40deg}
+}
+@media (prefers-reduced-motion:reduce){.bn-item{animation:none}}
