@@ -5,6 +5,7 @@ import {
   type PulseSettings, type PulseType,
 } from '../lib/pulses';
 import './pulses.css';
+import { STR, type Lang } from '../lib/i18n';
 
 // المفتاح يحتوي user حتى لا يمسحه تنظيف اليوم الجديد في main.tsx
 const KEY = 'azkari_user_pulses';
@@ -16,7 +17,7 @@ function loadRead(): number {
   try { const r = JSON.parse(localStorage.getItem(READ_KEY) || '{}'); return r.date === todayKey() ? r.count || 0 : 0; } catch { return 0; }
 }
 
-export function PulsesSettings() {
+export function PulsesSettings({ lang = 'ar' }: { lang?: Lang }) {
   const [open, setOpen] = useState(false);
   const [settings, setSettings] = useState<PulseSettings>(() => parsePulses(localStorage.getItem(KEY)));
   const [read, setRead] = useState(loadRead);
@@ -113,7 +114,7 @@ export function PulsesSettings() {
   return (
     <section className="pulses">
       <button type="button" className="pulses-open" onClick={() => setOpen(!open)} aria-expanded={open}>
-        🔔 نبضات اليوم {settings.enabled ? '· مفعّلة' : ''} <span>{open ? '▴' : '▾'}</span>
+        🔔 {STR[lang].pulses} {settings.enabled ? STR[lang].pulsesOn : ''} <span>{open ? '▴' : '▾'}</span>
       </button>
       {open && (
         <div className="pulses-body">

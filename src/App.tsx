@@ -11,6 +11,8 @@ import { useDhikrAudio } from './hooks/useDhikrAudio';
 import { useFontScale } from './hooks/useFontScale';
 import { usePrayerSchedule } from './hooks/usePrayerSchedule';
 import { useTheme } from './hooks/useTheme';
+import { useLang } from './hooks/useLang';
+import { STR } from './lib/i18n';
 import { loadState, saveState } from './lib/storage';
 import { AdhkarSection } from './sections/AdhkarSection';
 
@@ -26,6 +28,7 @@ const QuranSection = lazy(() => import('./sections/QuranSection').then((m) => ({
 // المنطق في hooks/، والواجهة في sections/ وcomponents/، والمصادر في lib/.
 export default function App() {
   const { theme, toggleTheme } = useTheme();
+  const { lang, toggleLang } = useLang();
   const { fontScale, cycleFont } = useFontScale();
   const { banner, setBanner } = useBanner();
   const schedule = usePrayerSchedule();
@@ -60,9 +63,9 @@ export default function App() {
 
   return (
     <div className="app" dir="rtl" style={{ ['--dhikr-scale' as any]: fontScale }}>
-      <AppHeader theme={theme} toggleTheme={toggleTheme} nextPrayer={schedule.nextPrayer} countdown={schedule.countdown} banner={banner} />
-      <TopTabs tab={tab} setTab={setTab} />
-      <PulsesSettings />
+      <AppHeader theme={theme} toggleTheme={toggleTheme} lang={lang} toggleLang={toggleLang} nextPrayer={schedule.nextPrayer} countdown={schedule.countdown} banner={banner} />
+      <TopTabs tab={tab} setTab={setTab} lang={lang} />
+      <PulsesSettings lang={lang} />
 
       {tab === 'adhkar' && (
         <AdhkarSection
@@ -71,10 +74,10 @@ export default function App() {
           fontScale={fontScale} cycleFont={cycleFont}
           adhkarReminders={adhkarReminders} toggleAdhkarReminders={reminders.toggleAdhkarReminders}
           playingId={dhikrAudio.playingId} loadingId={dhikrAudio.loadingId} toggleDhikrAudio={dhikrAudio.toggleDhikrAudio}
-          setBanner={setBanner}
+          setBanner={setBanner} lang={lang}
         />
       )}
-      <Suspense fallback={<p role="status" style={{ textAlign: 'center', padding: 24 }}>جارٍ التحميل…</p>}>
+      <Suspense fallback={<p role="status" style={{ textAlign: 'center', padding: 24 }}>{STR[lang].loading}</p>}>
       {tab === 'tasbeeh' && <Tasbeeh />}
       {tab === 'quran' && (
         <QuranSection
@@ -94,8 +97,8 @@ export default function App() {
       )}
       </Suspense>
 
-      <BottomNav tab={tab} setTab={setTab} />
-      <footer>أذكاري — الدوادمي</footer>
+      <BottomNav tab={tab} setTab={setTab} lang={lang} />
+      <footer>{STR[lang].footer}</footer>
     </div>
   );
 }

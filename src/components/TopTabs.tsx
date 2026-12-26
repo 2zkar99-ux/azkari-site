@@ -1,20 +1,17 @@
 import type { TabKey } from '../app/types';
+import { STR, type Lang } from '../lib/i18n';
 
-const TABS: { key: TabKey; icon: string; label: string }[] = [
-  { key: 'adhkar', icon: 'sabah', label: 'الأذكار' },
-  { key: 'duas', icon: 'duaa', label: 'الأدعية' },
-  { key: 'hadith', icon: 'hadith', label: 'الأحاديث' },
-  { key: 'tasbeeh', icon: 'tasbeeh', label: 'التسبيح' },
-  { key: 'quran', icon: 'ayat', label: 'المصحف' },
-  { key: 'prayer', icon: 'meqat', label: 'الصلاة' },
+const TABS: { key: TabKey; icon: string }[] = [
+  { key: 'adhkar', icon: 'sabah' }, { key: 'duas', icon: 'duaa' }, { key: 'hadith', icon: 'hadith' },
+  { key: 'tasbeeh', icon: 'tasbeeh' }, { key: 'quran', icon: 'ayat' }, { key: 'prayer', icon: 'meqat' },
 ];
 
-export function TopTabs({ tab, setTab }: { tab: TabKey; setTab: (t: TabKey) => void }) {
+export function TopTabs({ tab, setTab, lang = 'ar' }: { tab: TabKey; setTab: (t: TabKey) => void; lang?: Lang }) {
   return (
     <nav className="tabs">
       {TABS.map((t) => (
         <button key={t.key} className={tab === t.key ? 'active' : ''} onClick={() => setTab(t.key)}>
-          <img src={`/img/${t.icon}.webp`} alt="" width="34" height="34" /><span>{t.label}</span>
+          <img src={`/img/${t.icon}.webp`} alt="" width="34" height="34" /><span>{STR[lang].tabs[t.key]}</span>
         </button>
       ))}
     </nav>

@@ -361,3 +361,27 @@ button:disabled{opacity:.45;filter:saturate(.5)}
 @media (max-width:380px){.player-repeat span{display:none}.player-repeat{padding:0 7px!important}.player-goto>span{display:none}.player-reciter{font-size:.72rem}}
 @media (min-width:721px){.player-bar{bottom:calc(14px + env(safe-area-inset-bottom))}.surah-page{padding-bottom:100px}}
 @media (prefers-reduced-motion:reduce){.player-bar{transition:none}}
+
+/* الترويسة الاحترافية: صف علوي واحد (شعار واسم | لغة وإضاءة وحساب) وكبسولتا صلاة مرتبتان */
+.header{padding:calc(14px + env(safe-area-inset-top)) 16px 16px}
+.header-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{gap:10px;min-width:0}
+.brand img{width:52px;height:52px;flex:none}
+.brand-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.header h1{font-size:2rem;line-height:1.15}
+.brand-text small{color:#e8dfc4;font-weight:700;font-size:.8rem;line-height:1.4;white-space:nowrap}
+.header-actions{display:flex;align-items:center;gap:8px;flex:none}
+.header .theme-toggle{position:static;width:44px;height:44px;flex:none;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lang-toggle{height:44px;min-width:52px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:2px solid #C9A227;color:#f4eedc;font-weight:800;font-size:.95rem;line-height:1;cursor:pointer}
+.account-btn{height:44px;padding:0 16px;border-radius:14px;background:#0B5A3A;color:#fff;border:2px solid #C9A227;font-weight:700;white-space:nowrap;cursor:pointer}
+.header-prayer{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.header-prayer p{margin:0;padding:6px 14px;font-size:.95rem;line-height:1.6;text-align:center;white-space:nowrap}
+.header-prayer p:first-child{flex:1 1 auto}
+.header-prayer p:last-child{flex:0 1 auto}
+@media (max-width:430px){
+  .header h1{font-size:1.75rem}
+  .brand img{width:46px;height:46px}
+  .lang-toggle{min-width:46px;padding:0 10px}
+  .account-btn{padding:0 12px}
+  .header-prayer p:first-child,.header-prayer p:last-child{flex:1 1 100%}
+}
