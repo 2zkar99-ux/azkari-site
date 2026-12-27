@@ -42,7 +42,6 @@ export type TjAyah = { text: string; numberInSurah: number; surah?: { name?: str
 
 const API = 'https://api.alquran.cloud/v1';
 const pageCache = new Map<number, Promise<TjAyah[]>>();
-const surahCache = new Map<number, Promise<TjAyah[]>>();
 
 function getAyahs(url: string): Promise<TjAyah[]> {
   return fetch(url)
@@ -68,14 +67,11 @@ function cached(map: Map<number, Promise<TjAyah[]>>, key: number, url: string) {
 }
 
 export const loadTajweed = (page: number) => cached(pageCache, page, `${API}/page/${page}/quran-tajweed`);
-export const loadSurahTajweed = (id: number) => cached(surahCache, id, `${API}/surah/${id}/quran-tajweed`);
 
 export const toArabicDigits = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 
 const RE = /\[([a-z])(?::\d+)?\[([^\]]*)\]/g;
 
-// يزيل علامات التجويد ويبقي النص الصافي
-export const stripTajweed = (text: string) => text.replace(RE, '$2');
 
 // يحوّل صيغة [h:9421[ٱ] و [n[ـٰ] إلى حروف ملوّنة
 export function tajweedNodes(text: string): ReactNode[] {

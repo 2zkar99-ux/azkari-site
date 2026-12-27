@@ -49,13 +49,6 @@ export default function App() {
     adhkarReminders, setAdhkarReminders, schedule.prayerTimes, schedule.todayDs, setBanner, setTab, setDhikrType,
   );
 
-  // تسجيل Service Worker مرة واحدة
-  useEffect(() => {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    }
-  }, []);
-
   // حفظ الحالة المحلية عند أي تغيير
   useEffect(() => {
     saveState({ counts, alarmEnabled, adhkarReminders });
