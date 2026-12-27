@@ -17,3 +17,22 @@ for (const name of readdirSync(src)) {
   count++;
 }
 console.log(`og: decoded ${count} images`);
+
+// صور محسّنة (أيقونات/صور أقسام) محفوظة نصياً لنفس سبب صور OG؛
+// تُفكّ فوق النسخ الثقيلة في public/ قبل البناء فيصل dist بالنسخ الخفيفة.
+const optSrc = join(root, "assets", "optimized");
+let opt = 0;
+const walk = (dir, rel) => {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const r = rel ? `${rel}/${e.name}` : e.name;
+    if (e.isDirectory()) walk(join(dir, e.name), r);
+    else if (e.name.endsWith(".b64")) {
+      const target = join(root, "public", r.slice(0, -4));
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, Buffer.from(readFileSync(join(dir, e.name), "utf8").replace(/\s+/g, ""), "base64"));
+      opt++;
+    }
+  }
+};
+walk(optSrc, "");
+console.log(`optimized: decoded ${opt} images`);
