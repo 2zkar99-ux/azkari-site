@@ -51,11 +51,19 @@ Deno.serve(async (req: Request) => {
   webpush.setVapidDetails(env.get('VAPID_SUBJECT') || 'mailto:admin@example.com',
     env.get('VAPID_PUBLIC_KEY'), env.get('VAPID_PRIVATE_KEY'));
   const supabase = createClient(env.get('SUPABASE_URL'), env.get('SUPABASE_SERVICE_ROLE_KEY'));
-  const { data: subs, error } = await supabase.from('push_subscriptions').select('*').eq('enabled', true).limit(1000);
-  if (error) return Response.json({ error: 'internal' }, { status: 500 });
+  // كل الاشتراكات على دفعات مرتبة، حتى لا تزاحم اشتراكات وهمية
+  // الحقيقيين خارج أول 1000.
+  const subs: any[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from('push_subscriptions')
+      .select('*').eq('enabled', true).order('endpoint').range(from, from + 999);
+    if (error) return Response.json({ error: 'internal' }, { status: 500 });
+    subs.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
 
   let sent = 0, skipped = 0, removed = 0;
-  for (const s of subs || []) {
+  for (const s of subs) {
    try {
     // دفاع ثانٍ: لا نرسل إلا لخدمات Push معروفة (حتى لو دخل صف قديم/خبيث)
     let host = '';
@@ -74,20 +82,36 @@ Deno.serve(async (req: Request) => {
     const payload = JSON.stringify({
       title: 'أذكاري — نبضة اليوم', body: pool[(daySeed * 7 + sentToday) % pool.length], url: '/',
     });
+    // حجز ذرّي قبل الإرسال (CAS على القيم المقروءة): تشغيلان متزامنان
+    // لا يرسلان النبضة نفسها مرتين؛ الفائز وحده يرسل.
+    const claimAt = new Date().toISOString();
+    let claim = supabase.from('push_subscriptions').update({
+      last_sent_at: claimAt, sent_date: local.date, sent_today: sentToday + 1,
+    }).eq('endpoint', s.endpoint).eq('sent_today', s.sent_today)
+      .eq('updated_at', s.updated_at);
+    claim = s.last_sent_at
+      ? claim.eq('last_sent_at', s.last_sent_at)
+      : claim.is('last_sent_at', null);
+    const { data: claimed, error: claimError } = await claim.select('endpoint');
+    if (claimError || !claimed?.length) { skipped++; continue; }
     try {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload,
         { TTL: 3600, urgency: 'normal' },
       );
-      await supabase.from('push_subscriptions').update({
-        last_sent_at: new Date().toISOString(), sent_date: local.date, sent_today: sentToday + 1,
-      }).eq('endpoint', s.endpoint);
       sent++;
     } catch (e: any) {
       if (e?.statusCode === 404 || e?.statusCode === 410) {
         await supabase.from('push_subscriptions').delete().eq('endpoint', s.endpoint);
         removed++;
-      } else skipped++;
+      } else {
+        // فشل الإرسال: أعد الحجز كما كان حتى تُعاد المحاولة لاحقاً
+        await supabase.from('push_subscriptions').update({
+          last_sent_at: s.last_sent_at, sent_date: s.sent_date, sent_today: s.sent_today,
+        }).eq('endpoint', s.endpoint).eq('last_sent_at', claimAt)
+          .eq('sent_today', sentToday + 1);
+        skipped++;
+      }
     }
    } catch { skipped++; } // صف فاسد (منطقة زمنية مثلاً) لا يعطّل البقية
   }

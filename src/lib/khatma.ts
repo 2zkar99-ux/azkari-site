@@ -14,10 +14,10 @@ export interface KhatmaData {
   parts: KhatmaPart[];
 }
 
-// رمز الختمة 8 أحرف صغيرة وأرقام كما تولّده قاعدة البيانات.
+// رمز الختمة 16 خانة hex كما تولّده قاعدة البيانات (الروابط القديمة 8 خانات تبقى عاملة).
 export function parseKhatmaCode(search: string): string | null {
   const code = new URLSearchParams(search).get("khatma") ?? "";
-  return /^[a-z0-9]{8}$/.test(code) ? code : null;
+  return /^[a-f0-9]{8}([a-f0-9]{8})?$/.test(code) ? code : null;
 }
 
 export function inviteUrl(code: string, origin: string): string {
