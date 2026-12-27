@@ -1,19 +1,16 @@
-import { createQuran } from '@calgiellc/quran';
+import quranTextsRaw from './quran-texts.json?raw';
 
-// مصدر القرآن الوحيد في التطبيق — الحزمة تُنشأ مرة واحدة هنا فقط.
-const quran = createQuran();
+// نصوص الآيات فقط (ayahs[].text) مستخرجة حرفياً من @calgiellc/quran 1.0.2،
+// دون الترجمات وfullText المكرر اللذين كانت الحزمة تحملهما ولا يستخدمهما الكود.
+// سلامة كل آية محروسة بـ SHA-256 في quran.test.ts مقابل quran-texts.sha256.json.
+const QURAN_TEXTS = JSON.parse(quranTextsRaw) as string[][];
 
 export type Ayah = { numberInSurah: number; text: string };
 
-function rawAyahs(surahNumber: number): unknown[] {
-  const data: any = quran.getSurah(surahNumber);
-  return data?.ayahs ?? data?.verses ?? [];
-}
-
 export function surahAyahs(surahNumber: number): Ayah[] {
-  return rawAyahs(surahNumber).map((a: any, i: number) => ({
+  return (QURAN_TEXTS[surahNumber - 1] ?? []).map((text, i) => ({
     numberInSurah: i + 1,
-    text: typeof a === 'string' ? a : (a.text ?? ''),
+    text,
   }));
 }
 
