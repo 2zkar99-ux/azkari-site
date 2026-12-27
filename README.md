@@ -14,3 +14,6 @@ npm run build      # للنشر (مجلد dist)
 تُعرض بخط QCF4 (مصحف المدينة 1441هـ، مجمع الملك فهد) من حزمة `quran-qcf4` عبر jsDelivr، ويُخزَّن ما تفتحه للعمل دون إنترنت.
 راجع ترخيص الخطوط في مستودع الحزمة قبل النشر.
 للاستضافة الذاتية: انسخ مجلدي `pages` و`fonts-woff2` من الحزمة إلى `public/qcf/` ثم عيّن `VITE_QCF_BASE=/qcf` في ملف `.env`.
+
+## قاعدة البيانات (Supabase)
+ترتيب تنفيذ ملفات SQL إلزامي لأن `security_hardening.sql` يعيد تعريف دوال أقدم؛ راجع [supabase/README.md](supabase/README.md) قبل تشغيل أي ملف.
