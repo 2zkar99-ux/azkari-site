@@ -16,8 +16,6 @@
 .pulse-switch.on{background:var(--emerald-deep)}
 .pulse-switch.on span{transform:translateX(-26px)}
 .pulse-intervals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
-.pulse-intervals button{padding:9px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700}
-.pulse-intervals button.active{background:var(--emerald-deep);border-color:var(--emerald-deep);color:#fff}
 .pulse-test{width:100%;padding:13px;border:0;border-radius:14px;background:var(--emerald-deep);color:#fff;font-weight:800}
 .pulse-test:active{transform:scale(.98)}
 .pulse-test:disabled{opacity:.65}
