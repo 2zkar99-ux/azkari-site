@@ -14,6 +14,9 @@ describe("parseKhatmaCode", () => {
   it("يقرأ رمزاً صحيحاً من رابط الدعوة", () => {
     expect(parseKhatmaCode("?tab=quran&khatma=ab12cd34")).toBe("ab12cd34");
   });
+  it("يقرأ الرمز القوي الجديد 16 خانة", () => {
+    expect(parseKhatmaCode("?khatma=ab12cd34ef56ab78")).toBe("ab12cd34ef56ab78");
+  });
   it("يرفض الرموز الناقصة أو الغريبة", () => {
     expect(parseKhatmaCode("?khatma=abc")).toBeNull();
     expect(parseKhatmaCode("?khatma=AB12CD34")).toBeNull();
