@@ -1,5 +1,8 @@
 -- نبضات اليوم: اشتراكات Web Push
 -- يُنفَّذ في Supabase Dashboard → SQL Editor بعد اعتماد هذا التغيير.
+-- ترتيب التنفيذ: الخطوة 3 من 4 — راجع supabase/README.md. التعريف الحي لدالة
+-- upsert_push_subscription في security_hardening.sql؛ تشغيل هذا الملف بعده
+-- يلغي حدّ الإنشاء، فأعد تشغيل التحصين بعده مباشرة إن حدث.
 -- لا وصول مباشر للجدول من المتصفح؛ الكتابة عبر RPC مقيّدة فقط،
 -- والقراءة للإرسال عبر Edge Function بمفتاح service_role (سرّي، لا يُرسل في المحادثة).
 create table if not exists public.push_subscriptions (
