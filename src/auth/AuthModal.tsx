@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import type { Session } from '@supabase/auth-js';
 import { supabase } from '../lib/supabase';
 import { getSyncStatus, signOutClean, syncNow } from './sync';
 import { EMAIL_COOLDOWN_SECONDS, nextCooldown } from '../lib/logic';
