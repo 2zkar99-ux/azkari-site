@@ -58,4 +58,3 @@ export const STR = {
   },
 } as const;
 
-export type Strings = (typeof STR)['ar'];
