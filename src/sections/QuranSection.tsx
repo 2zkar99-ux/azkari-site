@@ -42,6 +42,7 @@ export function QuranSection({ selectedSurahId, setSelectedSurahId, wirdPage, se
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="ابحث باسم السورة أو رقمها..."
+            aria-label="ابحث في السور"
             className="search"
           />
           <div className="surah-list">

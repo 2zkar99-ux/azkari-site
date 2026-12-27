@@ -37,6 +37,8 @@ export function AuthModal() {
   const turnstileKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
   const [msg, setMsg] = useState<Msg>(null);
   const emailRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const [info, setInfo] = useState(() => getSyncStatus());
 
   useEffect(() => {
@@ -72,10 +74,45 @@ export function AuthModal() {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    previouslyFocusedRef.current = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
+      )).filter((el) => el.offsetParent !== null || el === document.activeElement);
+      if (focusable.length === 0) {
+        e.preventDefault();
+        dialogRef.current.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !dialogRef.current.contains(document.activeElement))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener('keydown', onKey);
-    emailRef.current?.focus();
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      previouslyFocusedRef.current?.focus();
+      previouslyFocusedRef.current = null;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (session) dialogRef.current?.querySelector<HTMLElement>('.auth-close')?.focus();
+    else emailRef.current?.focus();
   }, [open, session]);
 
   useEffect(() => {
@@ -189,13 +226,13 @@ export function AuthModal() {
   if (!open) return null;
 
   return (
-    <div className="auth-overlay" role="dialog" aria-modal="true" aria-label="تسجيل الدخول" onClick={() => setOpen(false)}>
-      <div className="auth-card" onClick={(e) => e.stopPropagation()}>
+    <div className="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-title" onClick={() => setOpen(false)}>
+      <div ref={dialogRef} className="auth-card" tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <button type="button" className="auth-close" onClick={() => setOpen(false)} aria-label="إغلاق">✕</button>
 
         {session ? (
           <>
-            <h2>أهلاً بك</h2>
+            <h2 id="auth-title">أهلاً بك</h2>
             <p className="auth-user">أنت مسجّل الدخول بالبريد:</p>
             <p className="auth-email" dir="ltr">{session.user.email}</p>
             <details className="auth-debug">
@@ -220,10 +257,10 @@ export function AuthModal() {
           </>
         ) : (
           <>
-            <h2>{mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب'}</h2>
+            <h2 id="auth-title">{mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب'}</h2>
             <div className="auth-tabs">
-              <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setMsg(null); }}>تسجيل الدخول</button>
-              <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setMsg(null); }}>إنشاء حساب</button>
+              <button type="button" className={mode === 'login' ? 'active' : ''} aria-pressed={mode === 'login'} onClick={() => { setMode('login'); setMsg(null); }}>تسجيل الدخول</button>
+              <button type="button" className={mode === 'signup' ? 'active' : ''} aria-pressed={mode === 'signup'} onClick={() => { setMode('signup'); setMsg(null); }}>إنشاء حساب</button>
             </div>
             <button type="button" className="auth-google" onClick={google} disabled={busy}>
               <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">

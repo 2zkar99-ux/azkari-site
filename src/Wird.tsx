@@ -84,7 +84,7 @@ export function Wird({ onRead }: { onRead: (page: number) => void }) {
         <p className="wird-meta">☁️ تقدمك محفوظ في حسابك · تقدم الختمة: {Math.min(s.page - 1, TOTAL)} من {TOTAL} صفحة</p>
         <div className="wird-options wird-perday">
           <span>صفحات يومياً:</span>
-          {[1, 2, 5, 10, 20].map((n) => <button key={n} className={s.perDay === n ? 'active' : ''} onClick={() => save({ ...s, perDay: n })}>{n}</button>)}
+          {[1, 2, 5, 10, 20].map((n) => <button key={n} type="button" className={s.perDay === n ? 'active' : ''} aria-pressed={s.perDay === n} aria-label={`${n} صفحات يومياً`} onClick={() => save({ ...s, perDay: n })}>{n}</button>)}
         </div>
         <div className="wird-options wird-start">
           <span>ابدأ من صفحة:</span>

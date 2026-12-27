@@ -178,8 +178,8 @@ export function MushafPages({ id, initialPage, currentAyah, onAyahClick, full, o
         {full ? '✕' : '⛶ تكبير على الشاشة كاملة'}
       </button>
       <div className="seg two">
-        <button className={mode === 'mushaf' ? 'active' : ''} onClick={() => changeMode('mushaf')}>المصحف</button>
-        <button className={mode === 'tajweed' ? 'active' : ''} onClick={() => changeMode('tajweed')}>التجويد</button>
+        <button type="button" className={mode === 'mushaf' ? 'active' : ''} aria-pressed={mode === 'mushaf'} onClick={() => changeMode('mushaf')}>المصحف</button>
+        <button type="button" className={mode === 'tajweed' ? 'active' : ''} aria-pressed={mode === 'tajweed'} onClick={() => changeMode('tajweed')}>التجويد</button>
       </div>
       <p className="mushaf-cap">صفحة المصحف {page}</p>
 
