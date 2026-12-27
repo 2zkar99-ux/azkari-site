@@ -151,6 +151,9 @@ export default function Tasbeeh() {
         {[33, 100, 500, 1000].map((x) => (
           <button
             key={x}
+            type="button"
+            aria-pressed={g === x}
+            aria-label={`هدف ${x}`}
             onClick={() => { setG(x); setN(0); }}
             style={{
               height: 48, padding: 0, borderRadius: 14,

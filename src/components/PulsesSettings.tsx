@@ -130,12 +130,12 @@ export function PulsesSettings({ lang = 'ar' }: { lang?: Lang }) {
           <div className="pulse-card">
             <div className="pulse-row">
               <div><h3>🔔 الإشعار الذكي الثابت</h3><p>يبقى حتى تضغط «قرأته» حسب دعم جهازك</p></div>
-              <button type="button" role="switch" aria-checked={settings.enabled} disabled={busy}
+              <button type="button" role="switch" aria-checked={settings.enabled} aria-label="الإشعار الذكي الثابت" disabled={busy}
                 className={settings.enabled ? 'pulse-switch on' : 'pulse-switch'} onClick={toggleEnabled}><span /></button>
             </div>
             <div className="pulse-intervals">
               {([15, 30, 60, 120] as const).map((m) => (
-                <button key={m} type="button" className={settings.intervalMinutes === m ? 'active' : ''}
+                <button key={m} type="button" className={settings.intervalMinutes === m ? 'active' : ''} aria-pressed={settings.intervalMinutes === m}
                   onClick={() => update({ intervalMinutes: m })}>
                   {m === 15 ? 'كل ١٥ د' : m === 30 ? 'كل ٣٠ د' : m === 60 ? 'كل ساعة' : 'كل ساعتين'}
                 </button>

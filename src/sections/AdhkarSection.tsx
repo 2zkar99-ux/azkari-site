@@ -56,10 +56,10 @@ export function AdhkarSection(p: Props) {
           )}
         </div>
         <div className="seg" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <button className={p.dhikrType === 'morning' ? 'active' : ''} onClick={() => p.setDhikrType('morning')}>{t.hero.morning}</button>
-          <button className={p.dhikrType === 'evening' ? 'active' : ''} onClick={() => p.setDhikrType('evening')}>{t.hero.evening}</button>
-          <button className={p.dhikrType === 'sleep' ? 'active' : ''} onClick={() => p.setDhikrType('sleep')}>{t.hero.sleep}</button>
-          <button className={p.dhikrType === 'prayer' ? 'active' : ''} onClick={() => p.setDhikrType('prayer')}>{t.hero.prayer}</button>
+          <button type="button" className={p.dhikrType === 'morning' ? 'active' : ''} aria-pressed={p.dhikrType === 'morning'} onClick={() => p.setDhikrType('morning')}>{t.hero.morning}</button>
+          <button type="button" className={p.dhikrType === 'evening' ? 'active' : ''} aria-pressed={p.dhikrType === 'evening'} onClick={() => p.setDhikrType('evening')}>{t.hero.evening}</button>
+          <button type="button" className={p.dhikrType === 'sleep' ? 'active' : ''} aria-pressed={p.dhikrType === 'sleep'} onClick={() => p.setDhikrType('sleep')}>{t.hero.sleep}</button>
+          <button type="button" className={p.dhikrType === 'prayer' ? 'active' : ''} aria-pressed={p.dhikrType === 'prayer'} onClick={() => p.setDhikrType('prayer')}>{t.hero.prayer}</button>
         </div>
         <div className="progress" style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 8, width: '100%' }}>
           <span style={{ flex: '1 1 0', minWidth: 0, whiteSpace: 'nowrap', fontSize: 14 }}>{t.progress(finished, adhkar.length)}</span>
