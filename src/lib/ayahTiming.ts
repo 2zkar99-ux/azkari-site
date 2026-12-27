@@ -7,7 +7,8 @@ export function recitationCode(server: string): string | null {
   return m ? m[1] : null;
 }
 
-// المصاحف الخمسة بلا توقيت رسمي في v4؛ توقيتاتها مولّدة عندنا ومحفوظة في public/timings
+// المصاحف الخمسة بلا توقيت رسمي في v4؛ توقيتاتها مولّدة عندنا ومحفوظة في
+// public/timings/<التلاوة>/<السورة>.json — ملف لكل سورة حتى تُجلب السورة وحدها
 export const GENERATED_CODES = new Set([
   'yasser-mazrouei/r1',
   'muftah-saltani/r5',
@@ -31,10 +32,9 @@ export function parseTimings(rows: unknown): AyahTiming[] {
 
 export async function loadTimings(code: string, surahId: number): Promise<AyahTiming[]> {
   if (GENERATED_CODES.has(code)) {
-    const res = await fetch(`/timings/${code.replace('/', '-')}.json`);
+    const res = await fetch(`/timings/${code.replace('/', '-')}/${surahId}.json`);
     if (!res.ok) return [];
-    const json = await res.json();
-    return parseTimings(json?.[String(surahId)]);
+    return parseTimings(await res.json());
   }
   const res = await fetch(
     `https://api.mp3quran.net/v4/recitations/${code}/surahs/${surahId}/ayah-timings`

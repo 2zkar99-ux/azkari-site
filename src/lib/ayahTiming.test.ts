@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { ayahAt, parseTimings, recitationCode, timingOf } from './ayahTiming';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ayahAt, loadTimings, parseTimings, recitationCode, timingOf } from './ayahTiming';
 
 const rows = [
   [0, 0, 5000], // البسملة تُستبعد
@@ -26,6 +26,21 @@ describe('ayahTiming', () => {
     expect(ayahAt(t, 12300)).toBe(1);
     expect(ayahAt(t, 20000)).toBe(3);
     expect(ayahAt(t, 99999)).toBe(3);
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('يجلب ملف توقيت السورة وحدها للتلاوات المولّدة', async () => {
+    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => rows }));
+    vi.stubGlobal('fetch', fetchMock);
+    const t = await loadTimings('yasser-mazrouei/r1', 2);
+    expect(fetchMock).toHaveBeenCalledWith('/timings/yasser-mazrouei-r1/2.json');
+    expect(t.map((x) => x.ayah)).toEqual([1, 2, 3]);
+  });
+
+  it('سورة بلا ملف توقيت مولّد ترجع فارغة بلا كسر المؤشر', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, json: async () => null })));
+    await expect(loadTimings('ahmad-masarawi/r2', 1)).resolves.toEqual([]);
   });
 
   it('يجد توقيت آية محددة', () => {
