@@ -124,17 +124,11 @@ export function GroupKhatma() {
     store(NAME_KEY, who);
     setBusy(true);
     const token = participantToken(code);
-    let { data: ok, error } = await supabase.rpc(fn, {
+    // SQL رمز المشارك مطبّق على الإنتاج (28 ديسمبر 2026): لا رجوع
+    // للصيغة القديمة بلا رمز، حتى لا يُفتح مسار تخفيض أمني عند أي خطأ.
+    const { data: ok, error } = await supabase.rpc(fn, {
       p_code: code, p_juz: juz, p_name: who, p_token: token,
     });
-    // توافق مؤقت قبل تطبيق SQL الرمز على الإنتاج: إن لم تعرف القاعدة
-    // p_token بعد نرجع للصيغة القديمة؛ بعد التطبيق تُرفض الحجوزات
-    // الجديدة بلا رمز ويُشترط الرمز للإتمام والتحرير.
-    if (error && /p_token|function|schema cache/i.test(error.message ?? "")) {
-      ({ data: ok, error } = await supabase.rpc(fn, {
-        p_code: code, p_juz: juz, p_name: who,
-      }));
-    }
     if (!error && ok === true && fn !== "khatma_done") {
       rememberPart(code, juz, fn === "khatma_claim");
     }
@@ -199,6 +193,9 @@ export function GroupKhatma() {
                     maxLength={40}
                     aria-label="اسمك"
                   />
+                  <p className="khatma-hint">
+                    الاسم الذي تكتبه يظهر لكل من يملك رابط الدعوة — اكتب اسماً مختصراً إن أردت.
+                  </p>
                   <div className="khatma-grid">
                     {Array.from({ length: KHATMA_TOTAL }, (_, i) => i + 1).map((juz) => {
                       const part = byJuz.get(juz);
