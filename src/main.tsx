@@ -12,7 +12,7 @@ const _today = new Date().toDateString();
 if (localStorage.getItem("azkari_day") !== _today) {
   Object.keys(localStorage).forEach((k) => {
     const kl = k.toLowerCase();
-    if (!kl.includes("login") && !kl.includes("auth") && !kl.includes("user") && !kl.includes("azkari_day")) {
+    if (!kl.includes("login") && !kl.includes("auth") && !kl.includes("user") && !kl.includes("azkari_day") && k !== "azkari_state_v1" && k !== "azkari_user_wird" && k !== "azkari_sync_owner" && k !== "azkari_sync_meta") {
       localStorage.removeItem(k);
     }
   });

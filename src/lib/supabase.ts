@@ -18,7 +18,7 @@ const auth = new AuthClient({
   persistSession: true,
   detectSessionInUrl: true,
   autoRefreshToken: true,
-  flowType: "implicit",
+  flowType: "pkce",
 });
 
 // نفس سلوك supabase-js: apikey دائماً، وAuthorization برمز الجلسة إن وُجدت
