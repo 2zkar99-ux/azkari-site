@@ -36,7 +36,12 @@ function SurahDropdown({ id, onNavigate }: { id: number; onNavigate: (id: number
                 <span>{n}</span><span>{SURAH_NAMES[n]}</span>
               </button>
             ))}
-            {!list.length && <p className="surah-dropdown-empty">لا توجد سورة بهذا الاسم.</p>}
+            {!list.length && (
+              <div className="surah-dropdown-empty" role="status">
+                <p>لا توجد سورة بهذا الاسم — جرّب اسماً آخر</p>
+                <button type="button" onClick={() => setQ('')}>مسح البحث</button>
+              </div>
+            )}
           </div>
         </div>
       )}

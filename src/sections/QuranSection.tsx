@@ -53,6 +53,12 @@ export function QuranSection({ selectedSurahId, setSelectedSurahId, wirdPage, se
               </button>
             ))}
           </div>
+          {!filteredSurahs.length && (
+            <div className="surah-empty" role="status">
+              <p>لا توجد سورة بهذا الاسم — جرّب اسماً آخر</p>
+              <button type="button" onClick={() => setSearch('')}>مسح البحث</button>
+            </div>
+          )}
           <GroupKhatma />
         </>
       )}
