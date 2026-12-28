@@ -3,6 +3,7 @@ import type { Session } from '@supabase/auth-js';
 import { supabase } from '../lib/supabase';
 import { getSyncStatus, signOutClean, syncNow } from './sync';
 import { EMAIL_COOLDOWN_SECONDS, nextCooldown } from '../lib/logic';
+import { authCallbackError, cleanAuthCallbackUrl } from '../lib/authCallback';
 
 export const OPEN_EVENT = 'azkari:auth-open';
 
@@ -50,13 +51,13 @@ export function AuthModal() {
   // عند فشل الدخول بـGoogle يرجع Supabase إلى الموقع مع خطأ في الرابط
   // (#error=...&error_description=...)؛ نعرضه بدل الرجوع الصامت لصفحة الدخول
   useEffect(() => {
-    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-    const query = new URLSearchParams(window.location.search);
-    const err = hash.get('error_description') || query.get('error_description') || hash.get('error') || query.get('error');
+    const url = new URL(window.location.href);
+    const err = authCallbackError(url);
     if (!err) return;
     setMsg({ type: 'err', text: arabicError(err) }); // لا نعرض نصاً خاماً من الرابط
     setOpen(true);
-    window.history.replaceState(null, '', window.location.pathname);
+    // نحذف معاملات الخطأ فقط ونحفظ حالة الصفحة (?tab=...&khatma=...)
+    window.history.replaceState(null, '', cleanAuthCallbackUrl(url));
   }, []);
 
   useEffect(() => {
@@ -202,12 +203,22 @@ export function AuthModal() {
     setMsg(null);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.origin },
+      options: {
+        redirectTo: window.location.origin,
+        // اختيار الحساب صراحة يمنع حلقة الرجوع بحساب غير مقصود
+        queryParams: { prompt: 'select_account' },
+      },
     });
-    // عند النجاح ينتقل المتصفح إلى Google ثم يعود إلى الموقع
+    // عند النجاح ينتقل المتصفح إلى Google ثم يعود إلى الموقع.
+    // إن لم يحدث الانتقال (حظر/شبكة) لا يبقى الزر عالقاً في «جارٍ التنفيذ».
     if (error) {
       setBusy(false);
       setMsg({ type: 'err', text: arabicError(error.message) });
+    } else {
+      window.setTimeout(() => {
+        setBusy(false);
+        setMsg({ type: 'err', text: 'لم ينتقل المتصفح إلى Google. حدّث الصفحة وحاول مرة أخرى، أو سجّل بالبريد.' });
+      }, 10000);
     }
   }
 
