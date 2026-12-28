@@ -4,15 +4,20 @@ import {
   cleanName,
   inviteUrl,
   khatmaProgress,
+  isParticipantToken,
+  newParticipantToken,
   nextFreeJuz,
   parseKhatmaCode,
+  participantPartsKey,
+  participantTokenKey,
   type KhatmaData,
 } from "./lib/khatma";
 import { recordShare } from "./lib/metrics";
 import { supabase } from "./lib/supabase";
 
 // الختمة الجماعية «معاً نختم»: إنشاء ختمة برابط دعوة، وحجز الأجزاء
-// الثلاثين وإتمامها بلا حساب — الاسم وحده هوية الحاجز. البيانات
+// الثلاثين وإتمامها بلا حساب — لكل مشارك رمز مستقل محفوظ على
+// جهازه (الخادم يخزّن بصمته فقط)، والاسم للعرض. البيانات
 // المشتركة في Supabase عبر RPC (supabase/group_khatma.sql)، فلا خدمة
 // خارجية جديدة ولا تعديل CSP. المشاركة تُقاس عند النجاح فقط.
 const CODE_KEY = "azkari_user_khatma";
@@ -23,6 +28,27 @@ function stored(key: string): string {
 }
 function store(key: string, value: string) {
   try { localStorage.setItem(key, value); } catch { /* التخزين غير متاح */ }
+}
+// رمز مشارك مستقل لهذه الختمة على هذا الجهاز: يُنشأ عند أول حجز
+// ويُرسل مع كل إجراء؛ الخادم يقارن بصمته فقط. لا يظهر في الرابط.
+function participantToken(code: string): string {
+  const key = participantTokenKey(code);
+  const existing = stored(key);
+  if (isParticipantToken(existing)) return existing;
+  const token = newParticipantToken();
+  store(key, token);
+  return token;
+}
+function myParts(code: string): number[] {
+  try {
+    const parsed = JSON.parse(stored(participantPartsKey(code)) || "[]");
+    return Array.isArray(parsed) ? parsed.filter((x) => Number.isInteger(x)) : [];
+  } catch { return []; }
+}
+function rememberPart(code: string, juz: number, add: boolean) {
+  const parts = new Set(myParts(code));
+  if (add) parts.add(juz); else parts.delete(juz);
+  store(participantPartsKey(code), JSON.stringify([...parts]));
 }
 
 export function GroupKhatma() {
@@ -97,14 +123,26 @@ export function GroupKhatma() {
     }
     store(NAME_KEY, who);
     setBusy(true);
-    const { data: ok, error } = await supabase.rpc(fn, {
-      p_code: code, p_juz: juz, p_name: who,
+    const token = participantToken(code);
+    let { data: ok, error } = await supabase.rpc(fn, {
+      p_code: code, p_juz: juz, p_name: who, p_token: token,
     });
+    // توافق مؤقت قبل تطبيق SQL الرمز على الإنتاج: إن لم تعرف القاعدة
+    // p_token بعد نرجع للصيغة القديمة؛ بعد التطبيق تُرفض الحجوزات
+    // الجديدة بلا رمز ويُشترط الرمز للإتمام والتحرير.
+    if (error && /p_token|function|schema cache/i.test(error.message ?? "")) {
+      ({ data: ok, error } = await supabase.rpc(fn, {
+        p_code: code, p_juz: juz, p_name: who,
+      }));
+    }
+    if (!error && ok === true && fn !== "khatma_done") {
+      rememberPart(code, juz, fn === "khatma_claim");
+    }
     setBusy(false);
     if (error || ok !== true) {
       setMsg(fn === "khatma_claim"
         ? "سبقك غيرك لهذا الجزء — اختر جزءاً آخر."
-        : "تعذّر تنفيذ الطلب — تأكد أن الاسم هو اسم الحاجز نفسه.");
+        : "تعذّر تنفيذ الطلب — الإتمام والتحرير من الجهاز نفسه الذي حجز الجزء.");
     } else {
       setMsg(fn === "khatma_done" ? "تقبّل الله 🌿" : "");
     }
@@ -164,7 +202,7 @@ export function GroupKhatma() {
                   <div className="khatma-grid">
                     {Array.from({ length: KHATMA_TOTAL }, (_, i) => i + 1).map((juz) => {
                       const part = byJuz.get(juz);
-                      const mine = !!part && who !== "" && part.name === who;
+                      const mine = !!part && (myParts(code).includes(juz) || (who !== "" && part.name === who));
                       if (!part) {
                         return (
                           <button key={juz} disabled={busy} className="khatma-juz free"
@@ -196,7 +234,7 @@ export function GroupKhatma() {
                     اضغط رقم جزء حر لحجزه باسمك، واضغط جزأك مرة أخرى عند إتمامه.
                     {nextFreeJuz(data.parts) === null && " حُجزت الأجزاء كلها — بانتظار إتمامها."}
                   </p>
-                  {data.parts.filter((p) => !p.done && who !== "" && p.name === who).map((p) => (
+                  {data.parts.filter((p) => !p.done && (myParts(code).includes(p.juz) || (who !== "" && p.name === who))).map((p) => (
                     <button key={p.juz} disabled={busy} className="khatma-release"
                       onClick={() => void act("khatma_release", p.juz)}>
                       حرّر الجزء {p.juz} (حجزته بالخطأ)
