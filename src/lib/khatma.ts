@@ -52,3 +52,25 @@ export function nextFreeJuz(parts: KhatmaPart[]): number | null {
   }
   return null;
 }
+
+// رمز مشارك مستقل لكل ختمة: يُولّد على الجهاز ويُحفظ محلياً فقط،
+// والخادم يخزّن بصمته (sha256) لا الرمز نفسه. الاسم وحده لم يعد
+// هوية كافية لإتمام جزء أو تحريره في الحجوزات الجديدة.
+export const PARTICIPANT_TOKEN_RE = /^[a-f0-9]{64}$/;
+
+export function participantTokenKey(code: string): string {
+  return `azkari_user_khatma_token_${code}`;
+}
+export function participantPartsKey(code: string): string {
+  return `azkari_user_khatma_parts_${code}`;
+}
+export function isParticipantToken(value: string): boolean {
+  return PARTICIPANT_TOKEN_RE.test(value);
+}
+export function newParticipantToken(
+  random: (bytes: Uint8Array) => void = (bytes) => crypto.getRandomValues(bytes),
+): string {
+  const bytes = new Uint8Array(32);
+  random(bytes);
+  return Array.from(bytes, (x) => x.toString(16).padStart(2, "0")).join("");
+}

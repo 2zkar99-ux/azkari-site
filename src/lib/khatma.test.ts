@@ -3,7 +3,11 @@ import {
   cleanName,
   inviteUrl,
   khatmaProgress,
+  isParticipantToken,
+  newParticipantToken,
   nextFreeJuz,
+  participantPartsKey,
+  participantTokenKey,
   parseKhatmaCode,
   type KhatmaPart,
 } from "./khatma";
@@ -55,5 +59,19 @@ describe("nextFreeJuz وcleanName", () => {
   it("ينظّف الاسم ويقيّد طوله", () => {
     expect(cleanName("  أبو   فهد ")).toBe("أبو فهد");
     expect(cleanName("ا".repeat(50))).toHaveLength(40);
+  });
+});
+
+describe("رمز المشارك المستقل", () => {
+  it("يولّد 64 خانة hex من 32 بايت عشوائي", () => {
+    const token = newParticipantToken((bytes) => bytes.fill(0xab));
+    expect(token).toBe("ab".repeat(32));
+    expect(isParticipantToken(token)).toBe(true);
+    expect(isParticipantToken("ab12")).toBe(false);
+    expect(isParticipantToken("AB".repeat(32))).toBe(false);
+  });
+  it("مفاتيح الحفظ المحلي لكل ختمة على حدة", () => {
+    expect(participantTokenKey("ab12cd34")).toBe("azkari_user_khatma_token_ab12cd34");
+    expect(participantPartsKey("ab12cd34")).toBe("azkari_user_khatma_parts_ab12cd34");
   });
 });
