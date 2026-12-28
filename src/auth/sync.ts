@@ -89,7 +89,7 @@ async function pushDirty() {
 // يسحب نسخة الحساب الحالي فقط؛ لا يرفع بيانات الجهاز قبل تحديد مالكها.
 async function pull(uid: string, run: number): Promise<boolean> {
   if (!supabase || userId !== uid || generation !== run) return false;
-  const { data, error } = await supabase.from('user_state').select('key,value,updated_at').in('key', [...keys]);
+  const { data, error } = await supabase.from('user_state').select('key,value,updated_at').eq('user_id', uid).in('key', [...keys]);
   if (error || !data || userId !== uid || generation !== run) {
     status.lastError = 'تعذّر تحميل بيانات الحساب: ' + (error?.message ?? 'رد فارغ');
     return false;
@@ -100,18 +100,18 @@ async function pull(uid: string, run: number): Promise<boolean> {
   let changed = false;
   for (const k of keys) {
     const r = remote.get(k);
+    const local = localStorage.getItem(k);
+    const dirty = !!meta[k]?.dirty;
     if (r) {
-      // عند بدء حساب جديد تكون البيانات المحلية قد مُسحت؛ نعتمد نسخة الخادم.
-      const local = localStorage.getItem(k);
-      if (local !== r.value) {
+      // تعديل محلي غير مرفوع للمالك نفسه يغلب ولا يُكتب فوقه.
+      if (!dirty && local !== r.value) {
         rawSet.call(localStorage, k, r.value);
         changed = true;
       }
-      meta[k] = { base: r.updated_at, dirty: false };
-    } else {
-      // لا يوجد سجل بعيد: لا ترفع بيانات مجهولة المصدر تلقائياً.
-      rawRemove.call(localStorage, k);
-      delete meta[k];
+      meta[k] = { base: r.updated_at, dirty };
+    } else if (local !== null) {
+      // غياب الصف لا يعني حذفاً: قد يكون أول رفع أو حجب RLS. احتفظ وارفع للمالك الحالي فقط.
+      meta[k] = { base: meta[k]?.base ?? null, dirty: true };
     }
   }
   writeMeta(meta);
@@ -135,6 +135,10 @@ export async function startSync(uid: string) {
   const run = generation;
   const previousOwner = localStorage.getItem(OWNER_KEY);
   if (previousOwner !== uid) {
+    // نسخة احتياطية محلية لبيانات زائر/حساب سابق، لا تُرفع للحساب الجديد.
+    const backup: Record<string,string> = {};
+    for (const k of keys) { const v=localStorage.getItem(k); if(v!==null) backup[k]=v; }
+    if (Object.keys(backup).length) rawSet.call(localStorage, 'azkari_guest_backup', JSON.stringify(backup));
     for (const k of keys) rawRemove.call(localStorage, k);
     rawRemove.call(localStorage, META_KEY);
     sessionStorage.removeItem(RELOAD_KEY);
