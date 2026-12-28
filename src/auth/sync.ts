@@ -1,9 +1,9 @@
 import { supabase } from '../lib/supabase';
 import { SYNC_KEYS, isSyncKey } from '../lib/logic';
 
-// مزامنة حالة التطبيق (المحفوظة في localStorage) مع جدول user_state في Supabase.
-
+// مزامنة حالة التطبيق مع Supabase مع عزل صارم بين الحسابات على الجهاز نفسه.
 const META_KEY = 'azkari_sync_meta';
+const OWNER_KEY = 'azkari_sync_owner';
 const RELOAD_KEY = 'azkari_sync_reloads';
 type Meta = Record<string, { base: string | null; dirty: boolean }>;
 
@@ -13,14 +13,19 @@ const rawRemove = Storage.prototype.removeItem;
 let userId: string | null = null;
 let timer: number | undefined;
 let hooked = false;
+let generation = 0;
+let running = false;
 const status: { lastPushAt: string | null; lastError: string | null } = { lastPushAt: null, lastError: null };
 
 function readMeta(): Meta {
-  try { const parsed = JSON.parse(localStorage.getItem(META_KEY) ?? '{}'); return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Meta : {}; } catch { return {}; }
+  try {
+    const parsed = JSON.parse(localStorage.getItem(META_KEY) ?? '{}');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Meta : {};
+  } catch { return {}; }
 }
 function writeMeta(m: Meta) { rawSet.call(localStorage, META_KEY, JSON.stringify(m)); }
 
-// يلتقط أي تعديل على المفاتيح المتزامنة
+// يلتقط أي تعديل على المفاتيح المتزامنة.
 export function installSyncHook() {
   if (hooked || keys.size === 0) return;
   hooked = true;
@@ -31,6 +36,8 @@ export function installSyncHook() {
 }
 
 function markDirty(k: string) {
+  // لا نضع بيانات محلية في طابور الرفع ما لم تكن الجلسة مرتبطة بمالكها الحالي.
+  if (!userId || localStorage.getItem(OWNER_KEY) !== userId) return;
   const m = readMeta();
   m[k] = { base: m[k]?.base ?? null, dirty: true };
   writeMeta(m);
@@ -44,52 +51,67 @@ function schedulePush(ms: number) {
 }
 
 async function pushDirty() {
-  if (!supabase || !userId) return;
+  if (!supabase || !userId || running || localStorage.getItem(OWNER_KEY) !== userId) return;
+  running = true;
+  const uid = userId;
+  const run = generation;
   let failed = false;
-  for (const k of keys) {
-    if (!readMeta()[k]?.dirty) continue;
-    const value = localStorage.getItem(k);
-    if (value === null) continue;
-    const { data, error } = await supabase
-      .from('user_state')
-      .upsert({ user_id: userId, key: k, value }, { onConflict: 'user_id,key' })
-      .select('updated_at')
-      .single();
-    if (error || !data) { failed = true; status.lastError = error?.message ?? 'رد فارغ من الخادم'; continue; }
-    status.lastPushAt = new Date().toISOString();
-    status.lastError = null;
-    const cur = readMeta();
-    // إن تغيّرت القيمة أثناء الرفع تبقى «معدّلة» وتُرفع في الدورة التالية
-    cur[k] = { base: data.updated_at as string, dirty: localStorage.getItem(k) !== value };
-    writeMeta(cur);
-    if (cur[k].dirty) failed = true;
+  try {
+    for (const k of keys) {
+      if (run !== generation || uid !== userId || localStorage.getItem(OWNER_KEY) !== uid) break;
+      if (!readMeta()[k]?.dirty) continue;
+      const value = localStorage.getItem(k);
+      if (value === null) continue;
+      const { data, error } = await supabase
+        .from('user_state')
+        .upsert({ user_id: uid, key: k, value }, { onConflict: 'user_id,key' })
+        .select('updated_at')
+        .single();
+      if (run !== generation || uid !== userId) break;
+      if (error || !data) {
+        failed = true;
+        status.lastError = error?.message ?? 'رد فارغ من الخادم';
+        continue;
+      }
+      status.lastPushAt = new Date().toISOString();
+      status.lastError = null;
+      const cur = readMeta();
+      cur[k] = { base: data.updated_at as string, dirty: localStorage.getItem(k) !== value };
+      writeMeta(cur);
+      if (cur[k].dirty) failed = true;
+    }
+  } finally {
+    running = false;
   }
-  if (failed) schedulePush(15000);
+  if (failed && uid === userId && run === generation) schedulePush(15000);
 }
 
-// يسحب النسخة المحفوظة في الحساب؛ يرجع true إن غيّر قيماً محلية
-async function pull(): Promise<boolean> {
-  if (!supabase || !userId) return false;
+// يسحب نسخة الحساب الحالي فقط؛ لا يرفع بيانات الجهاز قبل تحديد مالكها.
+async function pull(uid: string, run: number): Promise<boolean> {
+  if (!supabase || userId !== uid || generation !== run) return false;
   const { data, error } = await supabase.from('user_state').select('key,value,updated_at').in('key', [...keys]);
-  if (error || !data) { status.lastError = 'pull: ' + (error?.message ?? 'رد فارغ'); return false; }
+  if (error || !data || userId !== uid || generation !== run) {
+    status.lastError = 'تعذّر تحميل بيانات الحساب: ' + (error?.message ?? 'رد فارغ');
+    return false;
+  }
   type Row = { key: string; value: string; updated_at: string };
-  const remote = new Map<string, Row>((data as Row[]).map((r) => [r.key, r] as [string, Row]));
+  const remote = new Map<string, Row>((data as Row[]).map((r) => [r.key, r]));
   const meta = readMeta();
   let changed = false;
   for (const k of keys) {
     const r = remote.get(k);
-    const e = meta[k];
-    const local = localStorage.getItem(k);
     if (r) {
-      const remoteMoved = !e || e.base !== r.updated_at;
-      // تعديلات محلية غير مرفوعة فوق نسخة معروفة تغلب، وإلا فنسخة الحساب الأحدث تغلب
-      const localEditsOnKnownBase = !!e && e.base !== null && e.dirty;
-      if (remoteMoved && !localEditsOnKnownBase) {
-        if (local !== r.value) { rawSet.call(localStorage, k, r.value as string); changed = true; }
-        meta[k] = { base: r.updated_at as string, dirty: false };
+      // عند بدء حساب جديد تكون البيانات المحلية قد مُسحت؛ نعتمد نسخة الخادم.
+      const local = localStorage.getItem(k);
+      if (local !== r.value) {
+        rawSet.call(localStorage, k, r.value);
+        changed = true;
       }
-    } else if (local !== null) {
-      meta[k] = { base: null, dirty: true };
+      meta[k] = { base: r.updated_at, dirty: false };
+    } else {
+      // لا يوجد سجل بعيد: لا ترفع بيانات مجهولة المصدر تلقائياً.
+      rawRemove.call(localStorage, k);
+      delete meta[k];
     }
   }
   writeMeta(meta);
@@ -104,31 +126,45 @@ function reloadOnce() {
 }
 
 export async function startSync(uid: string) {
-  if (userId === uid) return;
+  if (!uid || !supabase) return;
+  if (userId === uid && localStorage.getItem(OWNER_KEY) === uid) return;
+  // أوقف أي دورة سابقة وأبطل نتائجها قبل لمس البيانات المحلية.
+  window.clearTimeout(timer);
+  generation++;
   userId = uid;
+  const run = generation;
+  const previousOwner = localStorage.getItem(OWNER_KEY);
+  if (previousOwner !== uid) {
+    for (const k of keys) rawRemove.call(localStorage, k);
+    rawRemove.call(localStorage, META_KEY);
+    sessionStorage.removeItem(RELOAD_KEY);
+  }
+  rawSet.call(localStorage, OWNER_KEY, uid);
   installSyncHook();
-  const changed = await pull();
+  const changed = await pull(uid, run);
+  if (userId !== uid || generation !== run) return;
+  // لا توجد بيانات محلية مجهولة تُرفع هنا؛ pushDirty يرفع التعديلات بعد pull فقط.
   await pushDirty();
   if (changed) reloadOnce();
   else sessionStorage.removeItem(RELOAD_KEY);
 }
 
 export function stopSync() {
+  generation++;
   userId = null;
   window.clearTimeout(timer);
 }
 
-// حالة المزامنة للعرض في نافذة الحساب (أسماء المفاتيح وأحجامها فقط، دون قيمها)
 export function getSyncStatus() {
   const meta = readMeta();
   const size = (k: string) => localStorage.getItem(k)?.length ?? null;
   const local: { key: string; size: number }[] = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k && k.startsWith('azkari') && k !== META_KEY && k !== RELOAD_KEY) local.push({ key: k, size: size(k) ?? 0 });
+    if (k && k.startsWith('azkari') && k !== META_KEY && k !== RELOAD_KEY && k !== OWNER_KEY) local.push({ key: k, size: size(k) ?? 0 });
   }
   return {
-    active: userId !== null,
+    active: userId !== null && localStorage.getItem(OWNER_KEY) === userId,
     lastPushAt: status.lastPushAt,
     lastError: status.lastError,
     tracked: [...keys].map((k) => ({ key: k, size: size(k), dirty: !!meta[k]?.dirty, synced: !!meta[k]?.base })),
@@ -136,27 +172,28 @@ export function getSyncStatus() {
   };
 }
 
-// رفع فوري لكل المفاتيح المتزامنة الموجودة على هذا الجهاز
 export async function syncNow() {
-  if (!userId) return;
+  if (!userId || localStorage.getItem(OWNER_KEY) !== userId) return;
   const meta = readMeta();
   for (const k of keys) if (localStorage.getItem(k) !== null) meta[k] = { base: meta[k]?.base ?? null, dirty: true };
   writeMeta(meta);
   await pushDirty();
 }
 
-// رفع ما تبقّى ثم مسح بيانات هذا الجهاز ثم الخروج (التقدّم محفوظ في الحساب)
 export async function signOutClean() {
   if (!supabase) return;
-  if (userId) { window.clearTimeout(timer); await pushDirty(); }
+  if (userId && localStorage.getItem(OWNER_KEY) === userId) {
+    window.clearTimeout(timer);
+    await pushDirty();
+  }
   stopSync();
   for (const k of keys) rawRemove.call(localStorage, k);
   rawRemove.call(localStorage, META_KEY);
+  rawRemove.call(localStorage, OWNER_KEY);
   await supabase.auth.signOut();
   location.reload();
 }
 
-// رفع فوري عند إخفاء الصفحة أو إغلاقها
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') void pushDirty();
