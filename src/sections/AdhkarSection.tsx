@@ -8,6 +8,7 @@ import { incrementCount, remainingCount } from '../lib/logic';
 import { shareItem } from '../lib/share';
 import { shareCardImage } from '../lib/shareCard';
 import { STR, type Lang } from '../lib/i18n';
+import { SoundIcon } from '../components/icons';
 
 type Props = {
   dhikrType: DhikrType;
@@ -108,7 +109,7 @@ export function AdhkarSection(p: Props) {
           );
         })}
       </main>
-      <p className="source" style={{ textAlign: 'center' }}>🔊 صوت الأذكار: تسجيلات حصن المسلم من hisnmuslim.com، والسور بتلاوة مشاري العفاسي.</p>
+      <p className="source" style={{ textAlign: 'center' }}><SoundIcon /> صوت الأذكار: تسجيلات حصن المسلم من hisnmuslim.com، والسور بتلاوة مشاري العفاسي.</p>
     </>
   );
 }
