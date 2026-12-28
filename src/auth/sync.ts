@@ -15,6 +15,7 @@ let timer: number | undefined;
 let hooked = false;
 let generation = 0;
 let running = false;
+let readyGeneration = -1;
 const status: { lastPushAt: string | null; lastError: string | null } = { lastPushAt: null, lastError: null };
 
 function readMeta(): Meta {
@@ -37,7 +38,7 @@ export function installSyncHook() {
 
 function markDirty(k: string) {
   // لا نضع بيانات محلية في طابور الرفع ما لم تكن الجلسة مرتبطة بمالكها الحالي.
-  if (!userId || localStorage.getItem(OWNER_KEY) !== userId) return;
+  if (!userId || readyGeneration !== generation || localStorage.getItem(OWNER_KEY) !== userId) return;
   const m = readMeta();
   m[k] = { base: m[k]?.base ?? null, dirty: true };
   writeMeta(m);
@@ -87,12 +88,12 @@ async function pushDirty() {
 }
 
 // يسحب نسخة الحساب الحالي فقط؛ لا يرفع بيانات الجهاز قبل تحديد مالكها.
-async function pull(uid: string, run: number): Promise<boolean> {
-  if (!supabase || userId !== uid || generation !== run) return false;
+async function pull(uid: string, run: number): Promise<boolean | null> {
+  if (!supabase || userId !== uid || generation !== run) return null;
   const { data, error } = await supabase.from('user_state').select('key,value,updated_at').eq('user_id', uid).in('key', [...keys]);
   if (error || !data || userId !== uid || generation !== run) {
     status.lastError = 'تعذّر تحميل بيانات الحساب: ' + (error?.message ?? 'رد فارغ');
-    return false;
+    return null;
   }
   type Row = { key: string; value: string; updated_at: string };
   const remote = new Map<string, Row>((data as Row[]).map((r) => [r.key, r]));
@@ -146,7 +147,8 @@ export async function startSync(uid: string) {
   rawSet.call(localStorage, OWNER_KEY, uid);
   installSyncHook();
   const changed = await pull(uid, run);
-  if (userId !== uid || generation !== run) return;
+  if (userId !== uid || generation !== run || changed === null) return;
+  readyGeneration = run;
   // لا توجد بيانات محلية مجهولة تُرفع هنا؛ pushDirty يرفع التعديلات بعد pull فقط.
   await pushDirty();
   if (changed) reloadOnce();
@@ -155,6 +157,7 @@ export async function startSync(uid: string) {
 
 export function stopSync() {
   generation++;
+  readyGeneration = -1;
   userId = null;
   window.clearTimeout(timer);
 }
