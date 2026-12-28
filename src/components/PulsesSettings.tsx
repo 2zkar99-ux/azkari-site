@@ -6,6 +6,7 @@ import {
 } from '../lib/pulses';
 import './pulses.css';
 import { STR, type Lang } from '../lib/i18n';
+import { BellIcon } from './icons';
 
 // المفتاح يحتوي user حتى لا يمسحه تنظيف اليوم الجديد في main.tsx
 const KEY = 'azkari_user_pulses';
@@ -103,7 +104,7 @@ export function PulsesSettings({ lang = 'ar' }: { lang?: Lang }) {
         tag: 'azkari-pulse', requireInteraction: true, dir: 'rtl', lang: 'ar',
         actions: [{ action: 'read', title: 'قرأته' }], data: { url: '/' },
       } as NotificationOptions);
-      setMsg('أُرسل إشعار تجريبي 🔔 اسحب شريط الإشعارات لرؤيته.');
+      setMsg('أُرسل إشعار تجريبي، اسحب شريط الإشعارات لرؤيته.');
     } catch {
       setMsg('تعذّر إرسال الإشعار التجريبي — حدّث الصفحة ثم حاول مرة أخرى، وتأكد أن الإشعارات مسموحة لهذا الموقع.');
     } finally { setBusy(false); }
@@ -114,7 +115,7 @@ export function PulsesSettings({ lang = 'ar' }: { lang?: Lang }) {
   return (
     <section className="pulses">
       <button type="button" className="pulses-open" onClick={() => setOpen(!open)} aria-expanded={open}>
-        🔔 {STR[lang].pulses} {settings.enabled ? STR[lang].pulsesOn : ''} <span>{open ? '▴' : '▾'}</span>
+        <BellIcon /> {STR[lang].pulses} {settings.enabled ? STR[lang].pulsesOn : ''} <span>{open ? '▴' : '▾'}</span>
       </button>
       {open && (
         <div className="pulses-body">
@@ -129,7 +130,7 @@ export function PulsesSettings({ lang = 'ar' }: { lang?: Lang }) {
 
           <div className="pulse-card">
             <div className="pulse-row">
-              <div><h3>🔔 الإشعار الذكي الثابت</h3><p>يبقى حتى تضغط «قرأته» حسب دعم جهازك</p></div>
+              <div><h3><BellIcon /> الإشعار الذكي الثابت</h3><p>يبقى حتى تضغط «قرأته» حسب دعم جهازك</p></div>
               <button type="button" role="switch" aria-checked={settings.enabled} aria-label="الإشعار الذكي الثابت" disabled={busy}
                 className={settings.enabled ? 'pulse-switch on' : 'pulse-switch'} onClick={toggleEnabled}><span /></button>
             </div>

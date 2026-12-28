@@ -1,6 +1,7 @@
 import AccountButton from '../auth/AccountButton';
 import type { PrayerTime } from '../hooks/usePrayerSchedule';
 import { prayerName, STR, type Lang } from '../lib/i18n';
+import { MoonIcon, SunIcon } from './icons';
 
 type Props = {
   theme: string;
@@ -24,7 +25,7 @@ export function AppHeader({ theme, toggleTheme, lang, toggleLang, nextPrayer, co
         </div>
         <div className="header-actions">
           <button type="button" className="lang-toggle" onClick={toggleLang} aria-label={t.langAria} title={t.langAria}>{t.langBtn}</button>
-          <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? t.lightMode : t.darkMode} title={theme === 'dark' ? t.lightMode : t.darkMode}>{theme === 'dark' ? '🌞' : '🌙'}</button>
+          <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? t.lightMode : t.darkMode} title={theme === 'dark' ? t.lightMode : t.darkMode}>{theme === 'dark' ? <SunIcon /> : <MoonIcon />}</button>
           <AccountButton lang={lang} />
         </div>
       </div>
