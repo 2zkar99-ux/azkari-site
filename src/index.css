@@ -410,3 +410,15 @@ body::after{content:"";position:fixed;top:50%;left:50%;width:min(78vw,440px);hei
   .bn-item:nth-child(6){--bn-sx:-10vw;--bn-sy:-68dvh;--bn-sr:14deg;--bn-d:0ms}
 }
 @media (prefers-reduced-motion:reduce){.bn-item,.bn-fly{animation:none}}
+
+/* إصلاحات تدقيق 2026-12-28 (1-3): بلا تغيير شكل أو هوية */
+/* 1) منع أي انزلاق أفقي على الجوال دون كسر sticky مثل overflow:hidden */
+html,body{overflow-x:clip}
+/* 3) احتواء تمرير نافذة الدخول وقائمة السور وصفحة التجويد كاملة الشاشة
+      حتى لا تتحرك الصفحة خلفها عند الوصول لنهاية التمرير */
+.auth-overlay,.surah-dropdown-grid,.surah-page:fullscreen .tjpage,.surah-page.full-fallback .tjpage{overscroll-behavior:contain}
+/* 2) تأثير hover للفأرة فقط: على اللمس لا يلتصق كأنه اختيار */
+@media (hover:hover) and (pointer:fine){
+  button:not(:disabled):hover{filter:brightness(1.06)}
+  .surah-item:hover,.surah-dropdown-grid button:hover{border-color:var(--gold)}
+}
