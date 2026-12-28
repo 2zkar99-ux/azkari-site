@@ -426,3 +426,15 @@ html,body{overflow-x:clip}
   button:not(:disabled):hover{filter:brightness(1.06)}
   .surah-item:hover,.surah-dropdown-grid button:hover{border-color:var(--gold)}
 }
+
+/* Hairline mosque (professional): detailed thin-line SVG, leans with touch/mouse via --mx/--my */
+.hairline-mosque{--mx:0;--my:0;max-width:320px;margin:2px auto 0;touch-action:pan-y}
+.hairline-mosque svg{display:block;width:100%;height:auto;overflow:visible;animation:hm-float 6s ease-in-out infinite}
+.hairline-mosque g{fill:none;stroke:#f2d67a;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s ease-out}
+.hairline-mosque .hm-detail{stroke-width:.75;opacity:.72}
+.hairline-mosque .hm-back{opacity:.45;transform:translate(calc(var(--mx)*-4px),calc(var(--my)*-2px))}
+.hairline-mosque .hm-platform{transform:translate(calc(var(--mx)*2px),calc(var(--my)*1px))}
+.hairline-mosque .hm-mid{transform:translate(calc(var(--mx)*5px),calc(var(--my)*3px))}
+.hairline-mosque .hm-front{opacity:.95;transform:translate(calc(var(--mx)*9px),calc(var(--my)*4px))}
+@keyframes hm-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.hairline-mosque svg{animation:none}.hairline-mosque g{transition:none;transform:none}}

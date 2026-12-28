@@ -2,6 +2,7 @@ import AccountButton from '../auth/AccountButton';
 import type { PrayerTime } from '../hooks/usePrayerSchedule';
 import { prayerName, STR, type Lang } from '../lib/i18n';
 import { MoonIcon, SunIcon } from './icons';
+import { HairlineMosque } from './HairlineMosque';
 
 type Props = {
   theme: string;
@@ -29,6 +30,7 @@ export function AppHeader({ theme, toggleTheme, lang, toggleLang, nextPrayer, co
           <AccountButton lang={lang} />
         </div>
       </div>
+      <HairlineMosque />
       <div className="header-prayer">
         <p dir={lang === 'en' ? 'ltr' : 'rtl'}>{t.nextPrayer(name, nextPrayer.time)}</p>
         <p dir={lang === 'en' ? 'ltr' : 'rtl'}>{t.remainingTo(name)} <span className="countdown" dir="ltr">{countdown}</span></p>
