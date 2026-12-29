@@ -30,7 +30,17 @@ main{max-width:820px;margin:0 auto;padding:22px 16px 40px}h1{font-family:'Amiri'
 h2{font-size:1.15rem;margin:.9em 0 .2em;color:var(--em)}ul{padding-inline-start:22px}li{margin:.35em 0}
 footer{max-width:820px;margin:0 auto;padding:10px 16px 36px;color:var(--muted);font-size:.85rem;text-align:center}
 .dhikr{font-family:'Amiri',serif;font-size:1.35rem;line-height:2.1}
-.cta{display:inline-block;background:var(--em);color:#fff;padding:8px 22px;border-radius:999px;text-decoration:none;font-weight:700;margin:8px 0 4px}</style>
+.cta{display:inline-block;background:var(--em);color:#fff;padding:8px 22px;border-radius:999px;text-decoration:none;font-weight:700;margin:8px 0 4px}.related{background:none;border:0;padding:0;margin:30px 0 0}.related h2{font-family:'Amiri',serif;font-size:1.9rem;line-height:1.5;text-align:center;margin:0;color:var(--em)}
+.related>p{text-align:center;color:var(--muted);margin:0 0 16px}
+.related-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.related-grid a{position:relative;display:block;background:linear-gradient(145deg,#0d6b54,#0b3d2e);color:#f4eedc;border:1px solid var(--gold);border-radius:18px;padding:18px 16px 34px;text-decoration:none;line-height:1.7}
+.related-grid a strong{display:block;font-size:1.08rem}
+.related-grid a span{display:block;color:#d8e6d2;font-size:.9rem}
+.related-grid a::after{content:"◀";position:absolute;inset-inline-end:16px;bottom:10px;color:#e9c45a;font-size:.8rem}
+.related-grid a:hover{filter:brightness(1.08)}
+.related-grid a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (max-width:380px){.related-grid{grid-template-columns:1fr}}
+</style>
 <meta property="og:locale" content="ar_SA">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="دعاء الهم والحزن وتفريج الكرب — أذكاري">
@@ -49,6 +59,7 @@ footer{max-width:820px;margin:0 auto;padding:10px 16px 36px;color:var(--muted);f
 <section><h2>دعاء تفريج الهم</h2><p class="dhikr">اللهم إني أعوذ بك من الهم والحزن والعجز والكسل والبخل والجبن وضلع الدين وغلبة الرجال.</p><p class="upd">رواه البخاري</p></section>
 <section><h2>دعاء الكرب</h2><p class="dhikr">لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ</p><p class="upd">سورة الأنبياء: 87</p></section>
 <section><h2>دعاء الكرب</h2><p class="dhikr">لا إله إلا الله العظيم الحليم لا إله إلا الله رب العرش العظيم لا إله إلا الله رب السماوات ورب الأرض ورب العرش الكريم.</p><p class="upd">متفق عليه</p></section>
+<section class="related" aria-label="صفحات ذات صلة"><h2>صفحات ذات صلة</h2><p>أكمل يومك بأذكار وأدعية قريبة</p><div class="related-grid"><a href="/dua-shifa.html"><strong>دعاء الشفاء</strong><span>للمريض وزيارته</span></a><a href="/dua-rizq.html"><strong>دعاء الرزق</strong><span>الرزق وقضاء الدين</span></a><a href="/sayyid-istighfar.html"><strong>سيد الاستغفار</strong><span>نصه كاملاً</span></a><a href="/adiya-quraniya.html"><strong>أدعية قرآنية</strong><span>أدعية من القرآن الكريم</span></a></div></section>
 </main>
 <footer><a href="/">أذكاري</a> · <a href="/about.html">من نحن</a> · <a href="/privacy.html">سياسة الخصوصية</a> · <a href="/terms.html">الشروط والأحكام</a> · <a href="/contact.html">اتصل بنا</a></footer>
 </body>
