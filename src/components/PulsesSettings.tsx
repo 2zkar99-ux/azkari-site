@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import {
   dailyTarget, parsePulses, permissionMessage, pickPulse, progressPct, PULSE_TYPES, urlBase64ToUint8Array,
@@ -28,6 +28,20 @@ export function PulsesSettings({ lang = 'ar' }: { lang?: Lang }) {
   const pct = progressPct(read, target);
 
   const save = (next: PulseSettings) => { setSettings(next); localStorage.setItem(KEY, JSON.stringify(next)); };
+
+  // محاكاة Motion: جسم البطاقة يتمدد بسلاسة عند فتحه باختيار المستخدم،
+  // بلا قفزة. WAAPI فقط، وتقليل الحركة يفتحه فوراً.
+  const expandBody = useCallback((el: HTMLDivElement | null) => {
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const h = el.scrollHeight;
+    el.style.overflow = 'hidden';
+    const anim = el.animate(
+      [{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }],
+      { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' },
+    );
+    anim.onfinish = () => { el.style.overflow = ''; };
+    anim.oncancel = () => { el.style.overflow = ''; };
+  }, []);
 
   // «قرأته» من الإشعار يصل عبر Service Worker
   useEffect(() => {
@@ -118,7 +132,7 @@ export function PulsesSettings({ lang = 'ar' }: { lang?: Lang }) {
         <BellIcon /> {STR[lang].pulses} {settings.enabled ? STR[lang].pulsesOn : ''} <span>{open ? '▴' : '▾'}</span>
       </button>
       {open && (
-        <div className="pulses-body">
+        <div className="pulses-body" ref={expandBody}>
           <div className="pulse-card pulse-progress">
             <div>
               <h3>التقدم اليومي</h3>
