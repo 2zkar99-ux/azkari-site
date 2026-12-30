@@ -64,8 +64,8 @@ export function AdhkarSection(p: Props) {
         </div>
         <div className="progress" style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 8, width: '100%' }}>
           <span style={{ flex: '1 1 0', minWidth: 0, whiteSpace: 'nowrap', fontSize: 14 }}>{t.progress(finished, adhkar.length)}</span>
-          <button type="button" className="font-btn" style={{ flex: '0 0 auto', minHeight: 36, padding: '4px 10px', fontSize: 13, whiteSpace: 'nowrap' }} onClick={p.cycleFont} aria-label={t.fontAria}>{t.fontSize}{p.fontScale >= 1.3 ? '' : '+'}</button>
-          <button type="button" style={{ flex: '0 0 auto', minHeight: 36, padding: '4px 10px', fontSize: 13, whiteSpace: 'nowrap' }} onClick={() => p.setCounts((c) => { const n = { ...c }; adhkar.forEach((d) => delete n[d.id]); return n; })}>{t.resetAll}</button>
+          <button type="button" className="font-btn" style={{ flex: '0 0 auto', minHeight: 48, padding: '8px 12px', fontSize: 14, whiteSpace: 'nowrap' }} onClick={p.cycleFont} aria-label={t.fontAria}>{t.fontSize}{p.fontScale >= 1.3 ? '' : '+'}</button>
+          <button type="button" style={{ flex: '0 0 auto', minHeight: 48, padding: '8px 12px', fontSize: 14, whiteSpace: 'nowrap' }} onClick={() => p.setCounts((c) => { const n = { ...c }; adhkar.forEach((d) => delete n[d.id]); return n; })}>{t.resetAll}</button>
         </div>
         <div className="today-progress" role="progressbar" aria-label={t.progress(finished, adhkar.length)} aria-valuemin={0} aria-valuemax={adhkar.length} aria-valuenow={finished}><div style={{ transform: `scaleX(${adhkar.length ? finished / adhkar.length : 0})` }} /></div>
         {adhkar.map((d) => {
@@ -81,7 +81,7 @@ export function AdhkarSection(p: Props) {
                 <span style={{ fontSize: 14, opacity: 0.9 }}>{t.remaining}: {left} / {d.count}</span>
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, flexWrap: 'nowrap', width: '100%' }}>
                   <button className="az-bead" style={{ ...beadBtn(true, 52), flex: '0 0 auto' }} onClick={() => p.setCounts((c) => ({ ...c, [d.id]: incrementCount(c[d.id] ?? 0, d.count) }))}>{t.tasbeeh}</button>
-                  <button className="az-bead" style={{ ...beadBtn(false, 46), flex: '0 0 auto', fontSize: 13 }} onClick={() => p.setCounts((c) => ({ ...c, [d.id]: 0 }))}>{t.reset}</button>
+                  <button className="az-bead" style={{ ...beadBtn(false, 46), flex: '0 0 auto', fontSize: 14 }} onClick={() => p.setCounts((c) => ({ ...c, [d.id]: 0 }))}>{t.reset}</button>
                   {DHIKR_AUDIO[d.id] && (
                     <button
                       className="az-bead" style={{ ...beadBtn(true, 46), flex: '0 0 auto', fontSize: 18 }}
@@ -92,13 +92,13 @@ export function AdhkarSection(p: Props) {
                     </button>
                   )}
                   <button
-                    style={{ flex: '1 1 0', minWidth: 0, minHeight: 46, padding: '8px 2px', fontSize: 14, whiteSpace: 'nowrap' }}
+                    style={{ flex: '1 1 0', minWidth: 0, minHeight: 48, padding: '8px 2px', fontSize: 14, whiteSpace: 'nowrap' }}
                     onClick={() => shareItem(d.title, `${d.title}\n${d.text}${d.count > 1 ? `\nيُقال ${d.count} مرات` : ''}${d.src ? `\n— ${d.src}` : ''}`, p.setBanner)}
                   >
                     {t.share}
                   </button>
                   <button
-                    style={{ flex: '1 1 0', minWidth: 0, minHeight: 46, padding: '8px 2px', fontSize: 14, whiteSpace: 'nowrap' }}
+                    style={{ flex: '1 1 0', minWidth: 0, minHeight: 48, padding: '8px 2px', fontSize: 14, whiteSpace: 'nowrap' }}
                     onClick={() => shareCardImage({ title: d.title, text: d.text, note: [d.count > 1 ? `يُقال ${d.count} مرات` : '', d.src ?? ''].filter(Boolean).join(' — ') || undefined }, p.setBanner)}
                   >
                     {t.image}
