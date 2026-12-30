@@ -54,12 +54,20 @@ export default function App() {
     saveState({ counts, alarmEnabled, adhkarReminders });
   }, [counts, alarmEnabled, adhkarReminders]);
 
+  // محاكاة Motion: دخول القسم الجديد بظهور ضبابي وصعود عند اختيار المستخدم
+  // قسماً آخر فقط، لا عند أول تحميل. بلا حركة خروج لأن الأقسام الكسولة
+  // تُزال فوراً عند التبديل، فالدخول وحده هو الصادق تقنياً هنا.
+  const [prevTab, setPrevTab] = useState(tab);
+  const [sectionEnter, setSectionEnter] = useState(false);
+  if (tab !== prevTab) { setPrevTab(tab); setSectionEnter(true); }
+
   return (
     <div className="app" dir="rtl" style={{ ['--dhikr-scale' as any]: fontScale }}>
       <AppHeader theme={theme} toggleTheme={toggleTheme} lang={lang} toggleLang={toggleLang} nextPrayer={schedule.nextPrayer} countdown={schedule.countdown} banner={banner} />
       <TopTabs tab={tab} setTab={setTab} lang={lang} />
       <PulsesSettings lang={lang} />
 
+      <div key={tab} className={sectionEnter ? 'az-section-enter' : undefined}>
       {tab === 'adhkar' && (
         <AdhkarSection
           dhikrType={dhikrType} setDhikrType={setDhikrType}
@@ -89,6 +97,7 @@ export default function App() {
         />
       )}
       </Suspense>
+      </div>
 
       <BottomNav tab={tab} setTab={setTab} lang={lang} />
       <footer>{STR[lang].footer}</footer>

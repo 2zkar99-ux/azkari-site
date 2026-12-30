@@ -461,3 +461,21 @@ html,body{overflow-x:clip}
   button:not(:disabled):hover{filter:brightness(1.06)}
   .surah-item:hover,.surah-dropdown-grid button:hover{border-color:var(--gold)}
 }
+
+/* محاكاة Motion الخفيفة (2026-12-30، اختيار المستخدم) — بلا مكتبة خارجية.
+   كبسولة مؤشر الشريط السفلي تنزلق بنابض فيزيائي من BottomNav.tsx عند اختيار
+   قسم جديد فقط ثم تثبت، والقسم الجديد يدخل بظهور ضبابي وصعود قصير.
+   الحركة المستمرة تبقى للميدالية المختارة كما هي، والباقي ثابت. */
+.bn-slider{display:none}
+@media (max-width:720px){
+  .bn-item{position:relative;z-index:1}
+  .bn-slider{display:block;position:absolute;top:6px;bottom:6px;left:0;z-index:0;border-radius:20px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(242,214,122,.30),rgba(201,162,39,.16));
+    border:1px solid rgba(242,214,122,.55);will-change:transform}
+}
+@keyframes az-section-enter{
+  from{opacity:0;transform:translateY(14px);filter:blur(4px)}
+  to{opacity:1;transform:none;filter:blur(0)}
+}
+.az-section-enter{animation:az-section-enter .34s cubic-bezier(.22,1,.36,1) both}
+@media (prefers-reduced-motion:reduce){.az-section-enter{animation:none}}
