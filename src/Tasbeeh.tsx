@@ -14,8 +14,15 @@ export default function Tasbeeh() {
   return (
     <div style={{ maxWidth: 400, margin: "0 auto", padding: "10px 16px 104px", direction: "rtl", textAlign: "center", background: "var(--tasbeeh-bg)", border: "1px solid rgba(201,162,39,.55)", borderRadius: 28, boxShadow: "0 18px 44px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.14)", color: "var(--ink)" }}>
       <style>{`
-        @keyframes tasbeeh-pop { 0% { transform: scale(1.14); } 100% { transform: scale(1); } }
-        .tasbeeh-count-num { animation: tasbeeh-pop .18s ease-out; }
+        .tasbeeh-counter { display:flex; direction:ltr; font-weight:800; line-height:1; }
+        .tasbeeh-digit { width:.62em; height:.95em; overflow:hidden; animation: tasbeeh-digit-in .45s cubic-bezier(.22,1.36,.36,1); }
+        @keyframes tasbeeh-digit-in { from { width:0; opacity:0; } to { width:.62em; opacity:1; } }
+        .tasbeeh-digit-col { display:flex; flex-direction:column; transition:transform .65s cubic-bezier(.22,1.36,.36,1); }
+        .tasbeeh-digit-col span { display:block; height:1em; line-height:1; text-align:center; }
+        @media (prefers-reduced-motion: reduce) {
+          .tasbeeh-digit { animation:none; }
+          .tasbeeh-digit-col, .tasbeeh-loop { transition:none; }
+        }
         .tasbeeh-loop:active { transform: scale(.985); }
         .tasbeeh-loop { transition: transform .12s ease-out; -webkit-tap-highlight-color: transparent; }
       `}</style>
@@ -29,7 +36,7 @@ export default function Tasbeeh() {
         style={{
           display: "block", margin: "4px auto 0", padding: 0, border: 0,
           background: "transparent", cursor: "pointer",
-          width: "min(80vw, 308px)",
+          width: "min(80vw, 308px)", position: "relative", containerType: "inline-size",
         }}
       >
         <svg viewBox="0 0 340 402" width="100%" role="img" aria-label={`العدد ${n} من الهدف ${g}`}>
@@ -80,17 +87,6 @@ export default function Tasbeeh() {
           })}
 
           {/* العدد والهدف داخل الحلقة */}
-          <text
-            key={n}
-            className="tasbeeh-count-num"
-            x={CX} y={CY + 6}
-            textAnchor="middle"
-            fontSize={n >= 1000 ? 62 : 82}
-            fontWeight="800"
-            style={{ fill: done ? "var(--gold)" : "var(--emerald)", transformOrigin: `${CX}px ${CY}px` }}
-          >
-            {n}
-          </text>
           <text x={CX} y={CY + 48} textAnchor="middle" fontSize="21" style={{ fill: "var(--ink)" }}>
             الهدف: {g}
           </text>
@@ -119,6 +115,17 @@ export default function Tasbeeh() {
             </g>
           ))}
         </svg>
+        <div aria-hidden="true" style={{ position:"absolute", left:"50%", top:"41.8%", transform:"translate(-50%,-58%)", pointerEvents:"none" }}>
+          <div className="tasbeeh-counter" style={{ fontSize: n >= 1000 ? "20cqw" : "26cqw", color: done ? "var(--gold)" : "var(--emerald)" }}>
+            {String(n).split("").map((d, i, arr) => (
+              <div key={arr.length - i} className="tasbeeh-digit">
+                <div className="tasbeeh-digit-col" style={{ transform: `translateY(-${d}em)` }}>
+                  {[0,1,2,3,4,5,6,7,8,9].map((x) => <span key={x}>{x}</span>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </button>
 
       <div style={{ display: "flex", justifyContent: "center", alignItems: "stretch", gap: 10, maxWidth: 308, margin: "4px auto 0" }}>
