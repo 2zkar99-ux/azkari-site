@@ -136,8 +136,8 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.85rem}
 /* شعار أذكاري شفاف في كل الصفحات */
 body{--wm-o:.20}
 :root[data-theme="dark"] body{--wm-o:.13}
-body::after{content:"";position:fixed;top:50%;left:50%;width:min(78vw,440px);height:min(78vw,440px);transform:translate(-50%,-50%);background:url(/img/watermark.webp) center/contain no-repeat;opacity:var(--wm-o);pointer-events:none;z-index:3;will-change:transform,opacity;animation:az-logo-breathe 12s ease-in-out infinite}
-body::before{content:"";position:fixed;top:50%;left:50%;width:min(90vw,510px);height:min(90vw,510px);transform:translate(-50%,-50%);border-radius:50%;background:repeating-conic-gradient(var(--gold-500-a55) 0deg 2.2deg,transparent 2.2deg 10.9deg);-webkit-mask:radial-gradient(closest-side,transparent 91%,var(--black) 92%,var(--black) 96%,transparent 97%);mask:radial-gradient(closest-side,transparent 91%,var(--black) 92%,var(--black) 96%,transparent 97%);opacity:.32;pointer-events:none;z-index:3;will-change:transform;animation:az-tasbeeh-turn 66s linear infinite}
+body::after{content:"";position:fixed;top:50%;left:50%;width:min(78vw,440px);height:min(78vw,440px);transform:translate(-50%,-50%);background:url(/img/watermark.webp) center/contain no-repeat;opacity:var(--wm-o);pointer-events:none;z-index:3;animation:az-logo-breathe 12s ease-in-out infinite}
+body::before{content:"";position:fixed;top:50%;left:50%;width:min(90vw,510px);height:min(90vw,510px);transform:translate(-50%,-50%);border-radius:50%;background:repeating-conic-gradient(var(--gold-500-a55) 0deg 2.2deg,transparent 2.2deg 10.9deg);-webkit-mask:radial-gradient(closest-side,transparent 91%,var(--black) 92%,var(--black) 96%,transparent 97%);mask:radial-gradient(closest-side,transparent 91%,var(--black) 92%,var(--black) 96%,transparent 97%);opacity:.32;pointer-events:none;z-index:3;animation:az-tasbeeh-turn 66s linear infinite}
 @keyframes az-logo-breathe{0%,100%{transform:translate(-50%,-50%) translateY(3px) scale(.994) rotate(-.5deg);opacity:calc(var(--wm-o)*.85)}50%{transform:translate(-50%,-50%) translateY(-3px) scale(1.006) rotate(.5deg);opacity:calc(var(--wm-o)*1.15)}}
 @keyframes az-tasbeeh-turn{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){body::after,body::before{animation:none}}
@@ -244,22 +244,22 @@ body::before{content:"";position:fixed;top:50%;left:50%;width:min(90vw,510px);he
   .bottom-nav{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9997;display:grid;grid-template-columns:repeat(6,1fr);gap:1px;padding:10px 5px 8px;border-radius:26px;color:var(--cream-100);
     background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 42%,rgba(0,0,0,.25)),linear-gradient(135deg,rgba(20,104,79,.96),rgba(11,61,46,.97) 55%,rgba(5,35,26,.98));
     border:2px solid var(--gold-500);outline:1px solid rgba(242,214,122,.65);outline-offset:-6px;
-    box-shadow:inset 0 1px 0 var(--white-a45),0 18px 38px rgba(5,35,26,.55);backdrop-filter:blur(10px)}
+    box-shadow:inset 0 1px 0 var(--white-a45),0 18px 38px rgba(5,35,26,.55)}
   .bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;padding:2px 0 0;border:0;background:transparent;color:var(--cream-200);font-weight:800;font-size:.78rem}
-  .bn-medal{position:relative;overflow:hidden;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid rgba(242,214,122,.45);color:var(--gold-200);transition:transform .22s,box-shadow .22s}
+  .bn-medal{position:relative;overflow:hidden;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid rgba(242,214,122,.45);color:var(--gold-200);transition:transform .22s}
   .bn-item.active{color:var(--gold-200)}
   .bn-item.active .bn-medal{transform:translateY(-8px) scale(1.08);color:var(--pine-900);border:2px dotted var(--gold-700);
     background:radial-gradient(circle at 35% 28%,#fff3c4,var(--gold-200) 45%,var(--gold-400) 78%,#b8860b);
     box-shadow:0 0 0 3px rgba(242,214,122,.35),0 10px 22px var(--gold-500-a55);animation:az-selected-float 2.6s ease-in-out infinite}
   .bn-dot{width:6px;height:6px;border-radius:50%;background:transparent}
-  .bn-item.active .bn-dot{background:var(--gold-200);box-shadow:0 0 8px var(--gold-200);animation:az-selected-sparkle 1.8s ease-in-out infinite}
+  .bn-item.active .bn-dot{background:var(--gold-200);box-shadow:0 0 8px var(--gold-200);animation:az-selected-sparkle .7s ease-out 1 both}
 }
 @media (prefers-reduced-motion:reduce){.bn-medal,.dhikr-progress div,.wird-progress div{transition:none}}
 
 /* أيقونات متحركة فاخرة — المختارة فقط تتحرك، والباقي ثابت (2026-12-18) */
 @keyframes az-selected-float{
-  0%,100%{transform:translateY(-8px) scale(1.08);box-shadow:0 0 0 3px rgba(242,214,122,.35),0 10px 22px var(--gold-500-a55)}
-  50%{transform:translateY(-13px) scale(1.11);box-shadow:0 0 0 5px rgba(242,214,122,.5),0 14px 30px var(--gold-500-a75),0 0 26px rgba(242,214,122,.65)}
+  0%,100%{transform:translateY(-8px) scale(1.08)}
+  50%{transform:translateY(-12px) scale(1.1)}
 }
 @keyframes az-selected-shine{
   0%{transform:translateX(160%) skewX(-18deg);opacity:0}
@@ -271,16 +271,16 @@ body::before{content:"";position:fixed;top:50%;left:50%;width:min(90vw,510px);he
   50%{opacity:1;transform:scale(1.15) rotate(24deg)}
 }
 @keyframes az-selected-icon-float{
-  0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 5px var(--gold-500-a55))}
-  50%{transform:translateY(-4px) scale(1.06);filter:drop-shadow(0 4px 12px rgba(201,162,39,.85))}
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-4px) scale(1.06)}
 }
 @media (max-width:720px){
-  .bn-item.active .bn-medal::before{content:"✦";position:absolute;top:1px;inset-inline-end:4px;font-size:10px;line-height:1;color:var(--gold-700);animation:az-selected-sparkle 1.8s ease-in-out infinite;pointer-events:none}
-  .bn-item.active .bn-medal::after{content:"";position:absolute;top:0;bottom:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:az-selected-shine 2.8s ease-in-out infinite;pointer-events:none}
+  .bn-item.active .bn-medal::before{content:"✦";position:absolute;top:1px;inset-inline-end:4px;font-size:10px;line-height:1;color:var(--gold-700);animation:az-selected-sparkle .7s ease-out 1 both;pointer-events:none}
+  .bn-item.active .bn-medal::after{content:"";position:absolute;top:0;bottom:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:az-selected-shine .8s ease-out .1s 1 both;pointer-events:none}
 }
 /* أيقونة القسم المختار في التبويبات العلوية وبطاقة القسم */
 .tabs button.active img{animation:az-selected-icon-float 2.6s ease-in-out infinite}
-.tabs button.active::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,244,201,.45),transparent);animation:az-selected-shine 2.8s ease-in-out infinite;pointer-events:none}
+.tabs button.active::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,244,201,.45),transparent);animation:az-selected-shine .8s ease-out .1s 1 both;pointer-events:none}
 @media (prefers-reduced-motion:reduce){
   .bn-item.active .bn-medal,.bn-item.active .bn-medal::before,.bn-item.active .bn-medal::after,
   .bn-item.active .bn-dot,.tabs button.active img,.tabs button.active::after,.hero img{animation:none}
@@ -440,7 +440,7 @@ body::before{content:"";position:fixed;top:50%;left:50%;width:min(90vw,510px);he
 }
 @media (max-width:720px){
   .bottom-nav{animation:az-nav-bar-rise .38s cubic-bezier(.22,1,.36,1) both}
-  .bn-item{will-change:transform,opacity,filter;animation:az-nav-blur-fade .42s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--bn-d,60ms)}
+  .bn-item{animation:az-nav-blur-fade .42s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--bn-d,60ms)}
   .bn-item:nth-child(1){--bn-d:60ms}
   .bn-item:nth-child(2){--bn-d:105ms}
   .bn-item:nth-child(3){--bn-d:150ms}
@@ -471,11 +471,17 @@ html,body{overflow-x:clip}
   .bn-item{position:relative;z-index:1}
   .bn-slider{display:block;position:absolute;top:6px;bottom:6px;left:0;z-index:0;border-radius:20px;pointer-events:none;
     background:linear-gradient(180deg,rgba(242,214,122,.30),rgba(201,162,39,.16));
-    border:1px solid rgba(242,214,122,.55);will-change:transform}
+    border:1px solid rgba(242,214,122,.55)}
 }
 @keyframes az-section-enter{
-  from{opacity:0;transform:translateY(14px);filter:blur(4px)}
-  to{opacity:1;transform:none;filter:blur(0)}
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:none}
 }
 .az-section-enter{animation:az-section-enter .34s cubic-bezier(.22,1,.36,1) both}
 @media (prefers-reduced-motion:reduce){.az-section-enter{animation:none}}
+
+/* سلاسة الشريط (2026-12-30): إزالة أسباب الثقل دون تغيير الشكل أو الهوية.
+   الخلفية شبه معتمة أصلاً فحذف backdrop-filter لا يغير المظهر ويوقف إعادة
+   رسم منطقة الشريط كل إطار، والطفو صار transform فقط (المُركّب) بدل تحريك
+   box-shadow/filter (رسم)، واللمعة والنجمة مرة واحدة عند الاختيار بدل
+   لا نهائي، وحذف will-change الدائم من العناصر الستة والخلفية. */
